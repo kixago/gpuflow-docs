@@ -37,7 +37,7 @@ journalctl -u gpuflow-agent -n 50   # the last 50 lines of its log
 | आपको दिखता है | क्या करें |
 | --- | --- |
 | `enrollment failed` और लॉग में लिखा है कि टोकन की अवधि खत्म हो गई | कमांड 15 मिनट तक मान्य रहती है। डैशबोर्ड रीलोड करें, नई कमांड कॉपी करें और उसे चलाएँ। |
-| `this installer targets systemd Linux; systemctl not found` | इंस्टॉलर को systemd वाला Linux चाहिए। Windows, macOS और बिना systemd वाले सिस्टम अभी सपोर्ट नहीं होते। |
+| `this installer targets systemd Linux; systemctl not found` | Linux पर इंस्टॉलर को systemd चाहिए। Windows और macOS की अपनी कमांड है: डैशबोर्ड में कमांड के ऊपर अपना सिस्टम चुनें। |
 | `unsupported CPU architecture` | सिर्फ़ 64-bit PC (x86_64) और 64-bit ARM (arm64) सपोर्ट होते हैं। |
 | `no enrollment token` | डैशबोर्ड से पूरी कमांड कॉपी करें, `--token` और उसके बाद का सब कुछ मिलाकर। |
 | `failed to pull model '…'` | मॉडल का नाम गलत है, या वह आपके GPU में नहीं समाता। कोई छोटा मॉडल आज़माएँ, जैसे `--model qwen2.5:0.5b`। |

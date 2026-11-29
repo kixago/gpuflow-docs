@@ -37,7 +37,7 @@ journalctl -u gpuflow-agent -n 50   # the last 50 lines of its log
 | 表示 | 対処法 |
 | --- | --- |
 | `enrollment failed` と表示され、ログにトークンの期限切れと書かれている | コマンドの有効期限は 15 分です。ダッシュボードを再読み込みし、新しいコマンドをコピーして実行してください。 |
-| `this installer targets systemd Linux; systemctl not found` | インストーラーには systemd を使う Linux が必要です。Windows、macOS、systemd のないシステムには、まだ対応していません。 |
+| `this installer targets systemd Linux; systemctl not found` | Linux では、インストーラーに systemd が必要です。Windows と macOS には専用のコマンドがあります。ダッシュボードでコマンドの上からシステムを選んでください。 |
 | `unsupported CPU architecture` | 対応しているのは 64 ビットの PC（x86_64）と 64 ビットの ARM（arm64）だけです。 |
 | `no enrollment token` | `--token` とそのあとの部分も含めて、ダッシュボードからコマンド全体をコピーしてください。 |
 | `failed to pull model '…'` | モデル名が間違っているか、モデルが GPU に収まりません。`--model qwen2.5:0.5b` など、小さなモデルを試してください。 |

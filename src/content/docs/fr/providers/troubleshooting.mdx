@@ -37,7 +37,7 @@ Une machine qui était hors ligne apparaît en ligne environ une minute après l
 | Ce que vous voyez | Que faire |
 | --- | --- |
 | `enrollment failed` et le journal indique que le jeton a expiré | La commande est valable 15 minutes. Rechargez le tableau de bord, copiez une nouvelle commande et lancez-la. |
-| `this installer targets systemd Linux; systemctl not found` | L'installateur a besoin de Linux avec systemd. Windows, macOS et les systèmes sans systemd ne sont pas encore pris en charge. |
+| `this installer targets systemd Linux; systemctl not found` | Sous Linux, l'installateur a besoin de systemd. Windows et macOS ont leur propre commande : choisissez votre système au-dessus de la commande dans le tableau de bord. |
 | `unsupported CPU architecture` | Seuls les PC 64 bits (x86_64) et l'ARM 64 bits (arm64) sont pris en charge. |
 | `no enrollment token` | Copiez la commande entière depuis le tableau de bord, y compris `--token` et tout ce qui suit. |
 | `failed to pull model '…'` | Le nom du modèle est erroné, ou le modèle ne tient pas sur votre GPU. Essayez-en un plus petit, par exemple `--model qwen2.5:0.5b`. |

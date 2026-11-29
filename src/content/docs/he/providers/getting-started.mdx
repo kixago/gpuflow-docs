@@ -1,12 +1,12 @@
 ---
 title: העלאת ה-GPU שלכם לאוויר
-description: מריצים פקודה אחת על מחשב Linux עם GPU, והוא מחובר וזמין להשכרה ב-GPUFlow. בלי Docker, בלי SSH, בלי לפתוח פורטים. צעד אחר צעד עם צילומי מסך.
+description: מריצים פקודה אחת על מחשב עם GPU (Linux, Windows או macOS), והוא מחובר וזמין להשכרה ב-GPUFlow. בלי Docker, בלי SSH, בלי לפתוח פורטים. צעד אחר צעד עם צילומי מסך.
 sidebar:
   label: העלאת ה-GPU שלכם לאוויר
   order: 1
 ---
 
-import { Aside, Steps } from '@astrojs/starlight/components';
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import addMachine from '../../../../assets/screens/he/provider-add-machine.png';
 import notListed from '../../../../assets/screens/he/provider-not-listed.png';
@@ -16,13 +16,14 @@ import myGpus from '../../../../assets/screens/he/provider-my-gpus.png';
 
 ## מה צריך
 
-- מחשב עם **Linux 64 ביט ו-systemd**. Ubuntu, Debian, Fedora, Arch, openSUSE וההפצות הקרובות אליהן עובדות כולן. גם מחשבים רגילים (x86_64) וגם ARM (arm64) מתאימים.
-- GPU. **NVIDIA היא האפשרות שנבדקה.** כרטיסי AMD עובדים דרך התמיכה של Ollama ב-ROCm, אבל לוח המחוונים עדיין לא מציג פרטים על GPU של AMD.
-- הרשאה להשתמש ב-`sudo` במחשב הזה.
+- **Linux:** 64 ביט עם systemd. Ubuntu, Debian, Fedora, Arch, openSUSE וההפצות הקרובות אליהן עובדות כולן, במחשבים רגילים (x86_64) וב-ARM (arm64). צריך הרשאה להשתמש ב-`sudo`.
+- **Windows:** Windows 10 (22H2) או 11, 64 ביט, עם כרטיס NVIDIA ודרייבר עדכני. אין צורך בהרשאות מנהל.
+- **macOS:** macOS 14 (Sonoma) ומעלה ב-Mac עם Apple Silicon. המתקין פועל גם ב-Mac עם Intel, אבל שם המודלים רצים על המעבד, וזה איטי מדי להשכרה.
+- GPU. **NVIDIA היא האפשרות שנבדקה.** ב-Linux, כרטיסי AMD עובדים דרך התמיכה של Ollama ב-ROCm, אבל לוח המחוונים עדיין לא מציג פרטים על GPU של AMD. ב-Windows מזוהים בינתיים רק כרטיסי NVIDIA.
 - חשבון GPUFlow. [פתחו חשבון כאן](https://gpuflow.app/he/join). אמתו גם את כתובת האימייל; תצטרכו אותה כדי לקבל תשלום.
 
 <Aside>
-עדיין אין מתקין ל-Windows או ל-macOS.
+ב-Windows וב-macOS ה-GPU מחובר כל עוד אתם מחוברים לחשבון במחשב, כי כך Ollama פועל שם. ב-Linux הכול רץ כשירות מרגע ההפעלה.
 </Aside>
 
 ## 1. העתקת פקודת ההתקנה
@@ -31,17 +32,38 @@ import myGpus from '../../../../assets/screens/he/provider-my-gpus.png';
 
 1. פתחו את **לוח מחוונים** ולחצו על **המכונות שלי** בתפריט מימין.
 2. תחת **הוספת GPU בפקודה אחת**, השאירו את **למה משמשת המכונה הזו?** על **מודעה חדשה (להגדרה אחרי שתתחבר)**.
-3. לחצו על **העתקה** ליד הפקודה.
+3. מעל הפקודה, בחרו את המערכת של המחשב עם ה-GPU: **Linux**, **macOS** או **Windows**.
+4. לחצו על **העתקה** ליד הפקודה.
 
 </Steps>
 
 <Image src={addMachine} alt="המכונות שלי: תיבת הפקודה וכפתור ההעתקה שלה מסומנים" />
 
-הפקודה נראית כך (בפקודה שלכם יופיע בסוף הטוקן שלכם):
+הפקודה נראית כך (בפקודה שלכם יופיע הטוקן שלכם):
+
+<Tabs syncKey="os">
+<TabItem label="Linux">
 
 ```bash
 curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token eyJhbGciOi...
 ```
+
+</TabItem>
+<TabItem label="macOS">
+
+```bash
+curl -fsSL https://gpuflow.app/downloads/install.sh | bash -s -- --token eyJhbGciOi...
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+$env:GPUFLOW_ENROLLMENT_TOKEN='eyJhbGciOi...'; irm https://gpuflow.app/downloads/install.ps1 | iex
+```
+
+</TabItem>
+</Tabs>
 
 <Aside type="caution" title="השתמשו בה תוך 15 דקות">
 הטוקן שבפקודה תקף ל-15 דקות בלבד. אם מופיע `enrollment failed` והלוג אומר שתוקף הטוקן פג, רעננו את לוח המחוונים והעתיקו פקודה חדשה.
@@ -51,7 +73,7 @@ curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token ey
 
 <Steps>
 
-1. במחשב עם ה-GPU, פתחו טרמינל.
+1. במחשב עם ה-GPU, פתחו טרמינל. ב-Windows, פתחו את **PowerShell** מתפריט התחל.
 2. הדביקו את הפקודה והקישו Enter. אם `sudo` מבקש סיסמה, הקלידו אותה.
 3. חכו לשורה הזו:
 
@@ -81,7 +103,7 @@ curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token ey
 
 ## דרכים אחרות
 
-**קודם המודעה:** לחצו על **הוסף GPU**, מלאו את הטופס והשאירו את **מכונה** על **ללא, לקשר מאוחר יותר**. בדף **ה-GPU שלי**, לחצו על **העבר למצב מקוון** מתחת למודעה. תקבלו פקודה שמקשרת את המחשב *למודעה הזו*, כך שאחר כך אין מה לקשר.
+**קודם המודעה:** לחצו על **הוסף GPU**, מלאו את הטופס והשאירו את **מכונה** על **ללא, לקשר מאוחר יותר**. בדף **ה-GPU שלי**, לחצו על **העבר למצב מקוון** מתחת למודעה. תקבלו פקודה שמקשרת את המחשב *למודעה הזו*, כך שאחר כך אין מה לקשר. עד שהמחשב שלה מתחבר, המודעה היא טיוטה שרק אתם רואים. היא מתפרסמת מעצמה ברגע שהמחשב מחובר.
 
 **מחשב מופיע כלא מקוון:** לכל מחשב מנותק בדף **המכונות שלי** יש פקודה משלו, ישר על הכרטיס. הריצו אותה על המחשב הזה. היא מתקינה מחדש את הסוכן ומחזירה **את אותה מכונה**, כך שהמודעה שלה חוזרת לפעול ולא נוצר כפיל. תמיד בטוח להריץ פקודה מלוח המחוונים פעמיים על אותו מחשב.
 
@@ -101,6 +123,12 @@ curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token <y
 curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --model qwen2.5:14b
 ```
 
+ב-macOS משתמשים באותן פקודות בלי `sudo`. ב-Windows מוסיפים את `$env:GPUFLOW_MODEL='llama3.1:8b';` לפני הפקודה מלוח המחוונים. כדי להוסיף מודל מאוחר יותר, מספיקה השורה הזו:
+
+```powershell
+$env:GPUFLOW_MODEL='qwen2.5:14b'; irm https://gpuflow.app/downloads/install.ps1 | iex
+```
+
 כבר מריצים שרת משלכם שתואם OpenAI? הוסיפו `--engine none --ollama-url http://127.0.0.1:<port>`.
 
 <Aside type="tip">
@@ -109,12 +137,36 @@ curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --model qw
 
 ## מעקב אחרי המכונה
 
+<Tabs syncKey="os">
+<TabItem label="Linux">
+
 ```bash
 systemctl status gpuflow-agent      # is it running?
 journalctl -u gpuflow-agent -f      # live log (Ctrl+C to stop)
 ```
 
-הסוכן מפעיל את עצמו מחדש אחרי קריסה או הפעלה מחדש של המחשב. הוא יוצר רק חיבורים **יוצאים**, אל `gpuflow.app` ואל `ws.gpuflow.app`, ולכן הוא עובד מאחורי כל ראוטר ביתי בלי הפניית פורטים.
+</TabItem>
+<TabItem label="macOS">
+
+```bash
+launchctl print gui/$(id -u)/app.gpuflow.agent | grep state
+tail -f ~/Library/Application\ Support/GPUFlow/agent.log
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Get-Process gpuflow-agent
+Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50 -Wait
+```
+
+</TabItem>
+</Tabs>
+
+הפקודה הראשונה מראה אם הסוכן פועל. השנייה מציגה את הלוג שלו ברצף.
+
+הסוכן מפעיל את עצמו מחדש אחרי קריסה או הפעלה מחדש של המחשב. הוא יוצר רק חיבורים **יוצאים**, אל `gpuflow.app` ואל `ws.gpuflow.app`, ולכן הוא עובד מאחורי כל ראוטר ביתי בלי הפניית פורטים. ב-Windows הסוכן מופעל כשאתם נכנסים לחשבון, ואינו מופעל מחדש אחרי קריסה; אם הוא נעצר, התנתקו והתחברו שוב או הריצו שוב את הפקודה מלוח המחוונים.
 
 ## נתונים חיים
 
@@ -134,6 +186,7 @@ journalctl -u gpuflow-agent -f      # live log (Ctrl+C to stop)
 - **ה-GPU שלכם מושכר,**
 - **שוכר מחכה** ל-GPU שלכם בזמן שהוא מנותק (לכל היותר פעם ביום לכל GPU). הפעילו את המכונה כדי לקבל את ההשכרה.
 - **משיכה נשלחה,** או לא עברה.
+- **מודעה נשארת יום שלם בלי מחשב** (נשלח פעם אחת). המייל מוביל לפקודה שמשלימה את ההגדרה.
 
 תקבלו **התראה** כשהשכרה מסתיימת, עם הסכום שהרווחתם, וכשהכנסות הופכות לזמינות למשיכה.
 

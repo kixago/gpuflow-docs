@@ -37,7 +37,7 @@ Ein Rechner, der offline war, erscheint etwa eine Minute nach dem Verbinden des 
 | Sie sehen | Was Sie tun |
 | --- | --- |
 | `enrollment failed`, und im Log steht, dass der Token abgelaufen ist | Der Befehl ist 15 Minuten gültig. Laden Sie das Dashboard neu, kopieren Sie einen neuen Befehl und führen Sie ihn aus. |
-| `this installer targets systemd Linux; systemctl not found` | Das Installationsprogramm braucht Linux mit systemd. Windows, macOS und Systeme ohne systemd werden noch nicht unterstützt. |
+| `this installer targets systemd Linux; systemctl not found` | Unter Linux braucht das Installationsprogramm systemd. Für Windows und macOS gibt es einen eigenen Befehl: Wählen Sie im Dashboard über dem Befehl Ihr System. |
 | `unsupported CPU architecture` | Unterstützt werden nur 64-Bit-PCs (x86_64) und 64-Bit-ARM (arm64). |
 | `no enrollment token` | Kopieren Sie den ganzen Befehl aus dem Dashboard, einschließlich `--token` und allem, was danach kommt. |
 | `failed to pull model '…'` | Der Modellname ist falsch, oder das Modell passt nicht auf Ihre GPU. Versuchen Sie ein kleineres, zum Beispiel `--model qwen2.5:0.5b`. |

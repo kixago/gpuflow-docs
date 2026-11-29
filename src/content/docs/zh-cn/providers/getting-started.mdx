@@ -1,12 +1,12 @@
 ---
 title: 让您的 GPU 上线
-description: 在装有 GPU 的 Linux 电脑上运行一条命令，它就会上线，并可在 GPUFlow 上出租。无需 Docker、无需 SSH、无需开放端口。附截图的分步说明。
+description: 在装有 GPU 的电脑（Linux、Windows 或 macOS）上运行一条命令，它就会上线，并可在 GPUFlow 上出租。无需 Docker、无需 SSH、无需开放端口。附截图的分步说明。
 sidebar:
   label: 让您的 GPU 上线
   order: 1
 ---
 
-import { Aside, Steps } from '@astrojs/starlight/components';
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import addMachine from '../../../../assets/screens/zh-cn/provider-add-machine.png';
 import notListed from '../../../../assets/screens/zh-cn/provider-not-listed.png';
@@ -16,13 +16,14 @@ import myGpus from '../../../../assets/screens/zh-cn/provider-my-gpus.png';
 
 ## 您需要准备
 
-- 一台运行 **带 systemd 的 64 位 Linux** 的电脑。Ubuntu、Debian、Fedora、Arch、openSUSE 及其衍生发行版都可以。普通 PC（x86_64）和 ARM（arm64）都支持。
-- 一块 GPU。**NVIDIA 是经过测试的方案**。AMD 显卡可以通过 Ollama 的 ROCm 支持运行，但仪表板暂时不显示 AMD GPU 的详细信息。
-- 在这台电脑上使用 `sudo` 的权限。
+- **Linux：** 带 systemd 的 64 位系统。Ubuntu、Debian、Fedora、Arch、openSUSE 及其衍生版都可以，普通 PC（x86_64）和 ARM（arm64）均可。您需要有使用 `sudo` 的权限。
+- **Windows：** 64 位 Windows 10（22H2）或 11，配有 NVIDIA 显卡和较新的驱动。不需要管理员权限。
+- **macOS：** 搭载 Apple 芯片的 Mac，macOS 14（Sonoma）或更高版本。Intel Mac 也能安装，但模型只能在 CPU 上运行，速度太慢，不适合出租。
+- 一块 GPU。**经过测试的是 NVIDIA。** 在 Linux 上，AMD 显卡可通过 Ollama 的 ROCm 支持工作，但控制面板暂时不显示 AMD GPU 的详细信息。在 Windows 上，目前只识别 NVIDIA 显卡。
 - 一个 GPUFlow 账户。[在这里创建](https://gpuflow.app/zh-CN/join)。也请验证您的电子邮件地址，收款时需要用到。
 
 <Aside>
-目前还没有 Windows 或 macOS 的安装程序。
+在 Windows 和 macOS 上，只要您保持登录电脑，GPU 就在线，因为 Ollama 在这些系统上就是这样运行的。在 Linux 上，它从开机起作为服务运行。
 </Aside>
 
 ## 1. 复制您的安装命令
@@ -31,17 +32,38 @@ import myGpus from '../../../../assets/screens/zh-cn/provider-my-gpus.png';
 
 1. 打开您的 **仪表板**，点击左侧菜单中的 **我的机器**。
 2. 在 **一条命令添加 GPU** 下，**这台机器用于什么？** 保持为 **新的上架信息（上线后再设置）**。
-3. 点击命令旁边的 **复制**。
+3. 在命令上方选择装有 GPU 的电脑的系统：**Linux**、**macOS** 或 **Windows**。
+4. 点击命令旁边的 **复制**。
 
 </Steps>
 
 <Image src={addMachine} alt="我的机器：命令框及其“复制”按钮已高亮" />
 
-命令看起来像这样（您的命令末尾是您自己的令牌）：
+命令看起来像这样（您的命令里有您自己的令牌）：
+
+<Tabs syncKey="os">
+<TabItem label="Linux">
 
 ```bash
 curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token eyJhbGciOi...
 ```
+
+</TabItem>
+<TabItem label="macOS">
+
+```bash
+curl -fsSL https://gpuflow.app/downloads/install.sh | bash -s -- --token eyJhbGciOi...
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+$env:GPUFLOW_ENROLLMENT_TOKEN='eyJhbGciOi...'; irm https://gpuflow.app/downloads/install.ps1 | iex
+```
+
+</TabItem>
+</Tabs>
 
 <Aside type="caution" title="请在 15 分钟内使用">
 命令中的令牌只在 15 分钟内有效。如果您看到 `enrollment failed`，并且日志显示令牌已过期，请刷新仪表板，复制一条新命令。
@@ -51,7 +73,7 @@ curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token ey
 
 <Steps>
 
-1. 在装有 GPU 的电脑上打开终端。
+1. 在装有 GPU 的电脑上打开终端。在 Windows 上，请从“开始”菜单打开 **PowerShell**。
 2. 粘贴命令并按回车。如果 `sudo` 要求输入密码，请输入您的密码。
 3. 等待出现这一行：
 
@@ -81,7 +103,7 @@ curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token ey
 
 ## 其他方式
 
-**先创建上架信息**：点击 **上架 GPU**，填写表单，**机器** 保持为 **无，稍后绑定**。在 **我的 GPU** 中，点击该上架信息下方的 **上线**。您会得到一条命令，它会把电脑关联到*这条*上架信息，之后不需要再做关联。
+**先创建上架信息**：点击 **上架 GPU**，填写表单，**机器** 保持为 **无，稍后绑定**。在 **我的 GPU** 中，点击该上架信息下方的 **上线**。您会得到一条命令，它会把电脑关联到*这条*上架信息，之后不需要再做关联。在机器连接之前，这个项目是只有您能看到的草稿。机器一上线，它就会自动发布。
 
 **电脑显示离线**：**我的机器** 中每台离线电脑的卡片上都有它自己的命令。在那台电脑上运行它。它会重新安装代理，并恢复**同一台机器**，因此它的上架信息会重新生效，不会产生重复。在同一台电脑上把仪表板中的命令运行两次，也始终是安全的。
 
@@ -101,6 +123,12 @@ curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token <y
 curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --model qwen2.5:14b
 ```
 
+在 macOS 上，使用相同的命令，但不要加 `sudo`。在 Windows 上，把 `$env:GPUFLOW_MODEL='llama3.1:8b';` 放在控制面板命令的前面。以后要添加模型，只需运行：
+
+```powershell
+$env:GPUFLOW_MODEL='qwen2.5:14b'; irm https://gpuflow.app/downloads/install.ps1 | iex
+```
+
 已经在运行您自己的兼容 OpenAI 的服务器？请加上 `--engine none --ollama-url http://127.0.0.1:<port>`。
 
 <Aside type="tip">
@@ -109,12 +137,36 @@ curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --model qw
 
 ## 查看运行状态
 
+<Tabs syncKey="os">
+<TabItem label="Linux">
+
 ```bash
 systemctl status gpuflow-agent      # is it running?
 journalctl -u gpuflow-agent -f      # live log (Ctrl+C to stop)
 ```
 
-代理在崩溃或重启后会自动重新启动。它只建立**出站**连接，连接到 `gpuflow.app` 和 `ws.gpuflow.app`，所以在任何家用路由器后面都能工作，不需要端口转发。
+</TabItem>
+<TabItem label="macOS">
+
+```bash
+launchctl print gui/$(id -u)/app.gpuflow.agent | grep state
+tail -f ~/Library/Application\ Support/GPUFlow/agent.log
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Get-Process gpuflow-agent
+Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50 -Wait
+```
+
+</TabItem>
+</Tabs>
+
+第一条命令显示代理是否在运行，第二条持续显示它的日志。
+
+代理在崩溃或重启后会自动重新启动。它只建立**出站**连接，连接到 `gpuflow.app` 和 `ws.gpuflow.app`，所以在任何家用路由器后面都能工作，不需要端口转发。在 Windows 上，代理在您登录时启动，崩溃后不会自动重启；如果它停了，请注销后重新登录，或再运行一次控制面板里的命令。
 
 ## 实时数据
 
@@ -134,6 +186,7 @@ journalctl -u gpuflow-agent -f      # live log (Ctrl+C to stop)
 - **您的 GPU 被租用**，
 - **有租用者在等**您离线的 GPU（每块 GPU 每天最多一次）。启动机器即可接下这次租用。
 - **提现已发出**，或未成功。
+- **某个项目一天后仍没有机器**（只发一次）。邮件会带您到完成设置的命令。
 
 租用结束时，您会收到**一条通知**，其中写明您的收益；收益变为可提现时，您也会收到通知。
 

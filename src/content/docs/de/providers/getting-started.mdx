@@ -1,12 +1,12 @@
 ---
 title: Ihre GPU online bringen
-description: Führen Sie auf einem Linux-Rechner mit GPU einen einzigen Befehl aus, und er ist auf GPUFlow online und mietbar. Kein Docker, kein SSH, keine offenen Ports. Schritt für Schritt mit Screenshots.
+description: Führen Sie auf einem Rechner mit GPU (Linux, Windows oder macOS) einen einzigen Befehl aus, und er ist auf GPUFlow online und mietbar. Kein Docker, kein SSH, keine offenen Ports. Schritt für Schritt mit Screenshots.
 sidebar:
   label: Ihre GPU online bringen
   order: 1
 ---
 
-import { Aside, Steps } from '@astrojs/starlight/components';
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import addMachine from '../../../../assets/screens/de/provider-add-machine.png';
 import notListed from '../../../../assets/screens/de/provider-not-listed.png';
@@ -16,13 +16,14 @@ Sie führen auf dem Rechner mit der GPU **einen einzigen Befehl** aus. Er instal
 
 ## Was Sie brauchen
 
-- Einen Rechner mit **64-Bit-Linux und systemd**. Ubuntu, Debian, Fedora, Arch, openSUSE und ihre Verwandten funktionieren alle. Normale PCs (x86_64) und ARM (arm64) sind beide möglich.
-- Eine GPU. **NVIDIA ist der getestete Weg.** AMD-Karten funktionieren über die ROCm-Unterstützung von Ollama, aber das Dashboard zeigt noch keine Details zu AMD-GPUs an.
-- Die Berechtigung, auf diesem Rechner `sudo` zu verwenden.
+- **Linux:** 64 Bit mit systemd. Ubuntu, Debian, Fedora, Arch, openSUSE und ihre Verwandten funktionieren alle, auf normalen PCs (x86_64) und auf ARM (arm64). Sie brauchen die Berechtigung, `sudo` zu verwenden.
+- **Windows:** Windows 10 (22H2) oder 11, 64 Bit, mit einer NVIDIA-Karte und aktuellem Treiber. Administratorrechte sind nicht nötig.
+- **macOS:** macOS 14 (Sonoma) oder neuer auf einem Mac mit Apple Silicon. Das Installationsprogramm läuft auch auf einem Intel-Mac, aber dort rechnen die Modelle auf der CPU, und das ist zum Vermieten zu langsam.
+- Eine GPU. **NVIDIA ist der getestete Weg.** Unter Linux funktionieren AMD-Karten über die ROCm-Unterstützung von Ollama, aber das Dashboard zeigt noch keine Details zu AMD-GPUs an. Unter Windows werden vorerst nur NVIDIA-Karten erkannt.
 - Ein GPUFlow-Konto. [Hier legen Sie eines an](https://gpuflow.app/de/join). Bestätigen Sie auch Ihre E-Mail-Adresse. Ohne Bestätigung können Sie sich nicht auszahlen lassen.
 
 <Aside>
-Für Windows und macOS gibt es noch kein Installationsprogramm.
+Unter Windows und macOS ist Ihre GPU online, solange Sie am Rechner angemeldet sind, denn so läuft Ollama dort. Unter Linux läuft alles ab dem Systemstart als Dienst.
 </Aside>
 
 ## 1. Installationsbefehl kopieren
@@ -31,17 +32,38 @@ Für Windows und macOS gibt es noch kein Installationsprogramm.
 
 1. Öffnen Sie Ihr **Dashboard** und klicken Sie im Menü links auf **Meine Rechner**.
 2. Lassen Sie unter **Eine GPU mit einem Befehl hinzufügen** das Feld **Wofür ist dieser Rechner?** auf **Ein neues Angebot (einrichten, sobald er online ist)**.
-3. Klicken Sie neben dem Befehl auf **Kopieren**.
+3. Wählen Sie über dem Befehl das System des Rechners mit der GPU: **Linux**, **macOS** oder **Windows**.
+4. Klicken Sie neben dem Befehl auf **Kopieren**.
 
 </Steps>
 
 <Image src={addMachine} alt="Meine Rechner: das Feld mit dem Befehl und die Schaltfläche Kopieren hervorgehoben" />
 
-Der Befehl sieht so aus (bei Ihnen steht am Ende Ihr eigener Token):
+Der Befehl sieht so aus (Ihrer enthält Ihren eigenen Token):
+
+<Tabs syncKey="os">
+<TabItem label="Linux">
 
 ```bash
 curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token eyJhbGciOi...
 ```
+
+</TabItem>
+<TabItem label="macOS">
+
+```bash
+curl -fsSL https://gpuflow.app/downloads/install.sh | bash -s -- --token eyJhbGciOi...
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+$env:GPUFLOW_ENROLLMENT_TOKEN='eyJhbGciOi...'; irm https://gpuflow.app/downloads/install.ps1 | iex
+```
+
+</TabItem>
+</Tabs>
 
 <Aside type="caution" title="Innerhalb von 15 Minuten verwenden">
 Der Token im Befehl ist nur 15 Minuten gültig. Sehen Sie `enrollment failed` und steht im Log, dass der Token abgelaufen ist, laden Sie das Dashboard neu und kopieren Sie einen neuen Befehl.
@@ -51,7 +73,7 @@ Der Token im Befehl ist nur 15 Minuten gültig. Sehen Sie `enrollment failed` un
 
 <Steps>
 
-1. Öffnen Sie auf dem Rechner mit der GPU ein Terminal.
+1. Öffnen Sie auf dem Rechner mit der GPU ein Terminal. Unter Windows öffnen Sie **PowerShell** über das Startmenü.
 2. Fügen Sie den Befehl ein und drücken Sie die Eingabetaste. Geben Sie Ihr Passwort ein, wenn `sudo` danach fragt.
 3. Warten Sie auf diese Zeile:
 
@@ -81,7 +103,7 @@ Sie wissen nicht, was Sie schreiben oder verlangen sollen? Lesen Sie [Ein gutes 
 
 ## Andere Wege
 
-**Zuerst das Angebot:** Klicken Sie auf **GPU anbieten**, füllen Sie das Formular aus und lassen Sie **Rechner** auf **Keiner, später verknüpfen**. Klicken Sie dann unter **Meine GPUs** unter dem Angebot auf **Online schalten**. Sie bekommen einen Befehl, der den Rechner mit *genau diesem* Angebot verknüpft. Hinterher müssen Sie nichts mehr verknüpfen.
+**Zuerst das Angebot:** Klicken Sie auf **GPU anbieten**, füllen Sie das Formular aus und lassen Sie **Rechner** auf **Keiner, später verknüpfen**. Klicken Sie dann unter **Meine GPUs** unter dem Angebot auf **Online schalten**. Sie bekommen einen Befehl, der den Rechner mit *genau diesem* Angebot verknüpft. Hinterher müssen Sie nichts mehr verknüpfen. Solange keine Maschine verbunden ist, bleibt das Angebot ein Entwurf, den nur Sie sehen. Es geht von selbst live, sobald die Maschine online ist.
 
 **Ein Rechner zeigt Offline:** Jeder Offline-Rechner unter **Meine Rechner** hat seinen eigenen Befehl direkt auf seiner Karte. Führen Sie ihn auf diesem Rechner aus. Er installiert den Agenten neu und bringt **denselben Rechner** zurück. Sein Angebot ist dann wieder aktiv, und es entsteht kein Duplikat. Einen Befehl aus dem Dashboard zweimal auf demselben Rechner auszuführen, ist immer unbedenklich.
 
@@ -101,6 +123,12 @@ Um später auf einem Rechner, der schon online ist, ein Modell hinzuzufügen, br
 curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --model qwen2.5:14b
 ```
 
+Unter macOS verwenden Sie dieselben Befehle ohne `sudo`. Unter Windows setzen Sie `$env:GPUFLOW_MODEL='llama3.1:8b';` vor den Befehl aus Ihrem Dashboard. Um später ein Modell hinzuzufügen, genügt:
+
+```powershell
+$env:GPUFLOW_MODEL='qwen2.5:14b'; irm https://gpuflow.app/downloads/install.ps1 | iex
+```
+
 Sie betreiben schon einen eigenen OpenAI-kompatiblen Server? Hängen Sie `--engine none --ollama-url http://127.0.0.1:<port>` an.
 
 <Aside type="tip">
@@ -109,12 +137,36 @@ Schreiben Sie die Modelle, die Sie bereitstellen, in die Beschreibung Ihres Ange
 
 ## Den Agenten prüfen
 
+<Tabs syncKey="os">
+<TabItem label="Linux">
+
 ```bash
 systemctl status gpuflow-agent      # läuft er?
 journalctl -u gpuflow-agent -f      # Live-Log (Strg+C zum Beenden)
 ```
 
-Der Agent startet nach einem Absturz oder Neustart von selbst neu. Er baut nur **ausgehende** Verbindungen auf, zu `gpuflow.app` und `ws.gpuflow.app`. Deshalb funktioniert er hinter jedem Heimrouter ohne Portweiterleitung.
+</TabItem>
+<TabItem label="macOS">
+
+```bash
+launchctl print gui/$(id -u)/app.gpuflow.agent | grep state
+tail -f ~/Library/Application\ Support/GPUFlow/agent.log
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Get-Process gpuflow-agent
+Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50 -Wait
+```
+
+</TabItem>
+</Tabs>
+
+Der erste Befehl zeigt, ob der Agent läuft. Der zweite zeigt das Log fortlaufend an.
+
+Der Agent startet nach einem Absturz oder Neustart von selbst neu. Er baut nur **ausgehende** Verbindungen auf, zu `gpuflow.app` und `ws.gpuflow.app`. Deshalb funktioniert er hinter jedem Heimrouter ohne Portweiterleitung. Unter Windows startet der Agent bei der Anmeldung und wird nach einem Absturz nicht neu gestartet; falls er einmal stoppt, melden Sie sich ab und wieder an oder führen Sie den Befehl aus dem Dashboard noch einmal aus.
 
 ## Live-Werte
 
@@ -134,6 +186,7 @@ Sie bekommen **eine E-Mail und eine Benachrichtigung** (die Glocke oben auf der 
 - **Ihre GPU gemietet wird,**
 - **ein Mieter** auf Ihre GPU **wartet**, während sie offline ist (höchstens einmal am Tag pro GPU). Starten Sie den Rechner, um die Miete zu bekommen.
 - **eine Auszahlung gesendet wurde** oder nicht durchging.
+- **ein Angebot seit einem Tag keine Maschine hat** (einmalig). Die E-Mail führt Sie zu dem Befehl, der die Einrichtung abschließt.
 
 Sie bekommen **eine Benachrichtigung**, wenn eine Miete endet, mit Ihrem Verdienst, und wenn Einnahmen auszahlbar werden.
 

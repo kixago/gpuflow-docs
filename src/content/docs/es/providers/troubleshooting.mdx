@@ -37,7 +37,7 @@ Una máquina que estaba desconectada aparece en línea en más o menos un minuto
 | Ves | Qué hacer |
 | --- | --- |
 | `enrollment failed` y el log dice que el token caducó | El comando es válido durante 15 minutos. Recarga el panel, copia un comando nuevo y ejecútalo. |
-| `this installer targets systemd Linux; systemctl not found` | El instalador necesita Linux con systemd. Windows, macOS y los sistemas sin systemd todavía no son compatibles. |
+| `this installer targets systemd Linux; systemctl not found` | En Linux el instalador necesita systemd. Windows y macOS tienen su propio comando: elige tu sistema encima del comando en el panel. |
 | `unsupported CPU architecture` | Solo son compatibles las PC de 64 bits (x86_64) y ARM de 64 bits (arm64). |
 | `no enrollment token` | Copia el comando completo desde el panel, incluido `--token` y todo lo que va después. |
 | `failed to pull model '…'` | El nombre del modelo está mal o no cabe en tu GPU. Prueba uno más pequeño, por ejemplo `--model qwen2.5:0.5b`. |

@@ -37,7 +37,7 @@ A machine that was offline shows as online within about a minute of the agent co
 | You see | What to do |
 | --- | --- |
 | `enrollment failed` and the log says the token expired | The command is valid for 15 minutes. Reload the dashboard, copy a fresh command and run it. |
-| `this installer targets systemd Linux; systemctl not found` | The installer needs Linux with systemd. Windows, macOS and systems without systemd aren't supported yet. |
+| `this installer targets systemd Linux; systemctl not found` | On Linux the installer needs systemd. Windows and macOS have their own command: choose your system above the command on the dashboard. |
 | `unsupported CPU architecture` | Only 64-bit PCs (x86_64) and 64-bit ARM (arm64) are supported. |
 | `no enrollment token` | Copy the whole command from the dashboard, including `--token` and everything after it. |
 | `failed to pull model '…'` | The model name is wrong, or it doesn't fit your GPU. Try a smaller one, for example `--model qwen2.5:0.5b`. |

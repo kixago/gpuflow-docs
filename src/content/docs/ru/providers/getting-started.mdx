@@ -1,12 +1,12 @@
 ---
 title: Подключите свой GPU
-description: Выполните одну команду на Linux-компьютере с GPU, и он появится в сети и станет доступен для аренды на GPUFlow. Без Docker, без SSH, без открытых портов. Пошагово со скриншотами.
+description: Выполните одну команду на компьютере с GPU (Linux, Windows или macOS), и он появится в сети и станет доступен для аренды на GPUFlow. Без Docker, без SSH, без открытых портов. Пошагово со скриншотами.
 sidebar:
   label: Подключите свой GPU
   order: 1
 ---
 
-import { Aside, Steps } from '@astrojs/starlight/components';
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import addMachine from '../../../../assets/screens/ru/provider-add-machine.png';
 import notListed from '../../../../assets/screens/ru/provider-not-listed.png';
@@ -16,13 +16,14 @@ import myGpus from '../../../../assets/screens/ru/provider-my-gpus.png';
 
 ## Что понадобится
 
-- Компьютер с **64-битным Linux и systemd**. Подойдут Ubuntu, Debian, Fedora, Arch, openSUSE и их производные. Обычные ПК (x86_64) и ARM (arm64) поддерживаются.
-- GPU. **Проверено на NVIDIA.** Карты AMD работают через поддержку ROCm в Ollama, но панель управления пока не показывает данные о GPU AMD.
-- Право запускать `sudo` на этом компьютере.
+- **Linux:** 64-битный, с systemd. Подходят Ubuntu, Debian, Fedora, Arch, openSUSE и родственные им системы, на обычных ПК (x86_64) и на ARM (arm64). Нужно право использовать `sudo`.
+- **Windows:** Windows 10 (22H2) или 11, 64-битная, с видеокартой NVIDIA и свежим драйвером. Права администратора не нужны.
+- **macOS:** macOS 14 (Sonoma) или новее на Mac с Apple Silicon. Установщик работает и на Mac с Intel, но там модели считаются на процессоре, а это слишком медленно для сдачи в аренду.
+- GPU. **Проверенный вариант — NVIDIA.** В Linux карты AMD работают через поддержку ROCm в Ollama, но панель пока не показывает сведения о GPU AMD. В Windows пока распознаются только карты NVIDIA.
 - Аккаунт GPUFlow. [Создайте его здесь](https://gpuflow.app/ru/join). Подтвердите и адрес электронной почты: без этого вы не сможете получать выплаты.
 
 <Aside>
-Установщика для Windows и macOS пока нет.
+В Windows и macOS ваш GPU в сети, пока вы вошли в систему на компьютере: так там работает Ollama. В Linux всё работает как служба с момента загрузки.
 </Aside>
 
 ## 1. Скопируйте команду установки
@@ -31,17 +32,38 @@ import myGpus from '../../../../assets/screens/ru/provider-my-gpus.png';
 
 1. Откройте **Панель управления** и нажмите **Мои машины** в меню слева.
 2. В блоке **Добавьте GPU одной командой** оставьте в поле **Для чего эта машина?** вариант **Новое объявление (настроить, когда машина будет в сети)**.
-3. Нажмите **Копировать** рядом с командой.
+3. Над командой выберите систему компьютера с GPU: **Linux**, **macOS** или **Windows**.
+4. Нажмите **Копировать** рядом с командой.
 
 </Steps>
 
 <Image src={addMachine} alt="Мои машины: выделены поле с командой и кнопка «Копировать»" />
 
-Команда выглядит так (в конце вашей команды будет ваш собственный токен):
+Команда выглядит так (в вашей будет ваш собственный токен):
+
+<Tabs syncKey="os">
+<TabItem label="Linux">
 
 ```bash
 curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token eyJhbGciOi...
 ```
+
+</TabItem>
+<TabItem label="macOS">
+
+```bash
+curl -fsSL https://gpuflow.app/downloads/install.sh | bash -s -- --token eyJhbGciOi...
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+$env:GPUFLOW_ENROLLMENT_TOKEN='eyJhbGciOi...'; irm https://gpuflow.app/downloads/install.ps1 | iex
+```
+
+</TabItem>
+</Tabs>
 
 <Aside type="caution" title="Используйте её в течение 15 минут">
 Токен в команде действует только 15 минут. Если вы видите `enrollment failed`, а в логе написано, что срок токена истёк, обновите панель управления и скопируйте новую команду.
@@ -51,7 +73,7 @@ curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token ey
 
 <Steps>
 
-1. На компьютере с GPU откройте терминал.
+1. На компьютере с GPU откройте терминал. В Windows откройте **PowerShell** из меню «Пуск».
 2. Вставьте команду и нажмите Enter. Если `sudo` попросит пароль, введите его.
 3. Дождитесь этой строки:
 
@@ -81,7 +103,7 @@ curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token ey
 
 ## Другие способы
 
-**Сначала объявление:** нажмите **Выставить GPU**, заполните форму и оставьте в поле **Машина** вариант **Нет, привязать позже**. На странице **Мои GPU** нажмите **Включить** под объявлением. Вы получите команду, которая привяжет компьютер именно к *этому* объявлению, так что потом ничего связывать не придётся.
+**Сначала объявление:** нажмите **Выставить GPU**, заполните форму и оставьте в поле **Машина** вариант **Нет, привязать позже**. На странице **Мои GPU** нажмите **Включить** под объявлением. Вы получите команду, которая привяжет компьютер именно к *этому* объявлению, так что потом ничего связывать не придётся. Пока машина не подключена, объявление остаётся черновиком, который видите только вы. Оно публикуется само, как только машина появится в сети.
 
 **Компьютер в статусе «Оффлайн»:** у каждого отключённого компьютера на странице **Мои машины** есть своя команда прямо на карточке. Выполните её на этом компьютере. Она переустановит агент и вернёт **ту же самую машину**, поэтому её объявление снова заработает, а дубликат не появится. Запускать команду из панели управления на одном компьютере повторно всегда безопасно.
 
@@ -101,6 +123,12 @@ curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token <y
 curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --model qwen2.5:14b
 ```
 
+В macOS используйте те же команды без `sudo`. В Windows поставьте `$env:GPUFLOW_MODEL='llama3.1:8b';` перед командой из панели. Чтобы добавить модель позже, достаточно этого:
+
+```powershell
+$env:GPUFLOW_MODEL='qwen2.5:14b'; irm https://gpuflow.app/downloads/install.ps1 | iex
+```
+
 У вас уже работает свой сервер, совместимый с OpenAI? Добавьте `--engine none --ollama-url http://127.0.0.1:<port>`.
 
 <Aside type="tip">
@@ -109,12 +137,36 @@ curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --model qw
 
 ## Как проверить работу
 
+<Tabs syncKey="os">
+<TabItem label="Linux">
+
 ```bash
 systemctl status gpuflow-agent      # is it running?
 journalctl -u gpuflow-agent -f      # live log (Ctrl+C to stop)
 ```
 
-Агент сам перезапускается после сбоя или перезагрузки. Он устанавливает только **исходящие** соединения, с `gpuflow.app` и `ws.gpuflow.app`, поэтому работает за любым домашним роутером без проброса портов.
+</TabItem>
+<TabItem label="macOS">
+
+```bash
+launchctl print gui/$(id -u)/app.gpuflow.agent | grep state
+tail -f ~/Library/Application\ Support/GPUFlow/agent.log
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Get-Process gpuflow-agent
+Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50 -Wait
+```
+
+</TabItem>
+</Tabs>
+
+Первая команда показывает, работает ли агент. Вторая выводит его журнал.
+
+Агент сам перезапускается после сбоя или перезагрузки. Он устанавливает только **исходящие** соединения, с `gpuflow.app` и `ws.gpuflow.app`, поэтому работает за любым домашним роутером без проброса портов. В Windows агент запускается при входе в систему и после сбоя сам не перезапускается; если он остановился, выйдите из системы и войдите снова или выполните команду из панели ещё раз.
 
 ## Статистика в реальном времени
 
@@ -134,6 +186,7 @@ journalctl -u gpuflow-agent -f      # live log (Ctrl+C to stop)
 - **ваш GPU арендовали;**
 - **арендатор ждёт** ваш GPU, пока он не в сети (не чаще раза в день для каждого GPU). Включите машину, чтобы получить аренду;
 - **вывод отправлен** или не прошёл.
+- **объявление сутки остаётся без машины** (один раз). Письмо ведёт к команде, которая завершает настройку.
 
 Вы получите **уведомление**, когда аренда закончится (с суммой заработка) и когда доход станет доступен к выводу.
 

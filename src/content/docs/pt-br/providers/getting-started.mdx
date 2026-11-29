@@ -1,12 +1,12 @@
 ---
 title: Coloque sua GPU online
-description: Execute um comando em um computador Linux com GPU e ele fica online e disponível para aluguel no GPUFlow. Sem Docker, sem SSH, sem abrir portas. Passo a passo com capturas de tela.
+description: Execute um comando em um computador com GPU (Linux, Windows ou macOS) e ele fica online e disponível para aluguel no GPUFlow. Sem Docker, sem SSH, sem abrir portas. Passo a passo com capturas de tela.
 sidebar:
   label: Coloque sua GPU online
   order: 1
 ---
 
-import { Aside, Steps } from '@astrojs/starlight/components';
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import addMachine from '../../../../assets/screens/pt-br/provider-add-machine.png';
 import notListed from '../../../../assets/screens/pt-br/provider-not-listed.png';
@@ -16,13 +16,14 @@ Você executa **um comando** no computador que tem a GPU. Ele instala tudo, cone
 
 ## O que você precisa
 
-- Um computador com **Linux 64 bits com systemd**. Ubuntu, Debian, Fedora, Arch, openSUSE e seus derivados funcionam. Tanto PCs comuns (x86_64) quanto ARM (arm64) servem.
-- Uma GPU. **NVIDIA é o caminho testado.** Placas AMD funcionam pelo suporte ROCm do Ollama, mas o painel ainda não mostra os detalhes de GPUs AMD.
-- Permissão para usar `sudo` nesse computador.
+- **Linux:** 64 bits com systemd. Ubuntu, Debian, Fedora, Arch, openSUSE e seus derivados funcionam, em PCs comuns (x86_64) e em ARM (arm64). Você precisa de permissão para usar `sudo`.
+- **Windows:** Windows 10 (22H2) ou 11, 64 bits, com uma placa NVIDIA e driver atualizado. Não é preciso ser administrador.
+- **macOS:** macOS 14 (Sonoma) ou mais recente em um Mac com Apple Silicon. O instalador também roda em um Mac Intel, mas lá os modelos usam a CPU, o que é lento demais para alugar.
+- Uma GPU. **NVIDIA é o caminho testado.** No Linux, placas AMD funcionam pelo suporte a ROCm do Ollama, mas o painel ainda não mostra detalhes de GPUs AMD. No Windows, por enquanto só placas NVIDIA são reconhecidas.
 - Uma conta no GPUFlow. [Crie uma aqui](https://gpuflow.app/pt-BR/join). Confirme também seu endereço de e-mail. Você precisa dele para receber.
 
 <Aside>
-Ainda não há instalador para Windows nem para macOS.
+No Windows e no macOS, sua GPU fica online enquanto você estiver com a sessão iniciada no computador, porque é assim que o Ollama funciona nesses sistemas. No Linux, tudo roda como serviço desde a inicialização.
 </Aside>
 
 ## 1. Copie seu comando de instalação
@@ -31,17 +32,38 @@ Ainda não há instalador para Windows nem para macOS.
 
 1. Abra seu **Painel** e clique em **Minhas máquinas** no menu à esquerda.
 2. Em **Adicione uma GPU com um comando**, deixe **Para que serve esta máquina?** em **Um anúncio novo (configure quando estiver online)**.
-3. Clique em **Copiar** ao lado do comando.
+3. Acima do comando, escolha o sistema do computador que tem a GPU: **Linux**, **macOS** ou **Windows**.
+4. Clique em **Copiar** ao lado do comando.
 
 </Steps>
 
 <Image src={addMachine} alt="Minhas máquinas: a caixa do comando e o botão Copiar em destaque" />
 
-O comando é parecido com este (o seu tem o seu próprio token no final):
+O comando é parecido com este (o seu contém o seu próprio token):
+
+<Tabs syncKey="os">
+<TabItem label="Linux">
 
 ```bash
 curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token eyJhbGciOi...
 ```
+
+</TabItem>
+<TabItem label="macOS">
+
+```bash
+curl -fsSL https://gpuflow.app/downloads/install.sh | bash -s -- --token eyJhbGciOi...
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+$env:GPUFLOW_ENROLLMENT_TOKEN='eyJhbGciOi...'; irm https://gpuflow.app/downloads/install.ps1 | iex
+```
+
+</TabItem>
+</Tabs>
 
 <Aside type="caution" title="Use em até 15 minutos">
 O token no comando vale só por 15 minutos. Se aparecer `enrollment failed` e o log disser que o token expirou, recarregue o painel e copie um comando novo.
@@ -51,7 +73,7 @@ O token no comando vale só por 15 minutos. Se aparecer `enrollment failed` e o 
 
 <Steps>
 
-1. No computador que tem a GPU, abra um terminal.
+1. No computador que tem a GPU, abra um terminal. No Windows, abra o **PowerShell** pelo menu Iniciar.
 2. Cole o comando e pressione Enter. Digite sua senha se o `sudo` pedir.
 3. Espere por esta linha:
 
@@ -81,7 +103,7 @@ Abra **Minhas GPUs**. Seu anúncio mostra a máquina com um ponto verde. Agora e
 
 ## Outras formas de fazer
 
-**Anúncio primeiro:** clique em **Listar uma GPU**, preencha o formulário e deixe **Máquina** em **Nenhuma, vincular depois**. Em **Minhas GPUs**, clique em **Ficar Online** embaixo do anúncio. Isso dá a você um comando que vincula o computador a *esse* anúncio. Assim, não há nada para vincular depois.
+**Anúncio primeiro:** clique em **Listar uma GPU**, preencha o formulário e deixe **Máquina** em **Nenhuma, vincular depois**. Em **Minhas GPUs**, clique em **Ficar Online** embaixo do anúncio. Isso dá a você um comando que vincula o computador a *esse* anúncio. Assim, não há nada para vincular depois. Até a máquina se conectar, o anúncio é um rascunho que só você vê. Ele é publicado sozinho assim que a máquina fica online.
 
 **Um computador aparece como Offline:** cada computador offline em **Minhas máquinas** tem o seu próprio comando no card. Execute esse comando nesse computador. Ele reinstala o agente e traz de volta **a mesma máquina**. Assim, o anúncio dela volta a ficar ativo e nenhuma cópia é criada. Executar um comando do painel duas vezes no mesmo computador é sempre seguro.
 
@@ -101,6 +123,12 @@ Para adicionar um modelo depois, em um computador que já está online, você n�
 curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --model qwen2.5:14b
 ```
 
+No macOS, use os mesmos comandos sem `sudo`. No Windows, coloque `$env:GPUFLOW_MODEL='llama3.1:8b';` na frente do comando do seu painel. Para adicionar um modelo depois, isto basta:
+
+```powershell
+$env:GPUFLOW_MODEL='qwen2.5:14b'; irm https://gpuflow.app/downloads/install.ps1 | iex
+```
+
 Já tem o seu próprio servidor compatível com a OpenAI? Adicione `--engine none --ollama-url http://127.0.0.1:<port>`.
 
 <Aside type="tip">
@@ -109,12 +137,36 @@ Escreva na descrição do anúncio os modelos que você oferece. É ali que os l
 
 ## Como acompanhar
 
+<Tabs syncKey="os">
+<TabItem label="Linux">
+
 ```bash
 systemctl status gpuflow-agent      # is it running?
 journalctl -u gpuflow-agent -f      # live log (Ctrl+C to stop)
 ```
 
-O agente se reinicia sozinho depois de uma falha ou de uma reinicialização. Ele só faz conexões **de saída**, para `gpuflow.app` e `ws.gpuflow.app`. Por isso funciona atrás de qualquer roteador doméstico, sem redirecionamento de portas.
+</TabItem>
+<TabItem label="macOS">
+
+```bash
+launchctl print gui/$(id -u)/app.gpuflow.agent | grep state
+tail -f ~/Library/Application\ Support/GPUFlow/agent.log
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Get-Process gpuflow-agent
+Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50 -Wait
+```
+
+</TabItem>
+</Tabs>
+
+O primeiro comando mostra se o agente está rodando. O segundo acompanha o log.
+
+O agente se reinicia sozinho depois de uma falha ou de uma reinicialização. Ele só faz conexões **de saída**, para `gpuflow.app` e `ws.gpuflow.app`. Por isso funciona atrás de qualquer roteador doméstico, sem redirecionamento de portas. No Windows, o agente inicia quando você entra na sua conta e não é reiniciado após uma falha; se ele parar, saia e entre de novo ou execute outra vez o comando do painel.
 
 ## Estatísticas ao vivo
 
@@ -134,6 +186,7 @@ Você recebe **um e-mail e uma notificação** (o sino no topo do site) quando:
 - **sua GPU é alugada,**
 - **um locatário está esperando** pela sua GPU enquanto ela está offline (no máximo uma vez por dia por GPU). Ligue a máquina para aceitar o aluguel.
 - **um saque é enviado** ou não é concluído.
+- **um anúncio está há um dia sem máquina** (enviado uma única vez). O e-mail leva você ao comando que conclui a configuração.
 
 Você recebe **uma notificação** quando um aluguel termina, com o quanto você ganhou, e quando os ganhos ficam disponíveis para saque.
 

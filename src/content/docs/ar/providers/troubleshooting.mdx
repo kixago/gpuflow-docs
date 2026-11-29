@@ -37,7 +37,7 @@ journalctl -u gpuflow-agent -n 50   # آخر 50 سطراً من السجل
 | ما تراه | ما العمل |
 | --- | --- |
 | `enrollment failed` ويذكر السجل أن صلاحية الرمز انتهت | الأمر صالح لمدة 15 دقيقة. أعد تحميل لوحة التحكم، وانسخ أمراً جديداً ونفّذه. |
-| `this installer targets systemd Linux; systemctl not found` | يحتاج برنامج التثبيت إلى Linux مع systemd. أنظمة Windows وmacOS والأنظمة التي لا تستخدم systemd غير مدعومة بعد. |
+| `this installer targets systemd Linux; systemctl not found` | على Linux يحتاج برنامج التثبيت إلى systemd. لنظامي Windows وmacOS أمر خاص: اختر نظامك فوق الأمر في لوحة التحكم. |
 | `unsupported CPU architecture` | الأجهزة المدعومة هي فقط أجهزة الكمبيوتر العادية بإصدار 64-bit (x86_64) وأجهزة ARM بإصدار 64-bit (arm64). |
 | `no enrollment token` | انسخ الأمر كاملاً من لوحة التحكم، بما في ذلك `--token` وكل ما بعده. |
 | `failed to pull model '…'` | اسم النموذج خاطئ، أو النموذج لا يتسع في وحدة GPU لديك. جرّب نموذجاً أصغر، مثل `--model qwen2.5:0.5b`. |

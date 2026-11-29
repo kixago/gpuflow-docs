@@ -37,7 +37,7 @@ journalctl -u gpuflow-agent -n 50   # the last 50 lines of its log
 | מה מופיע | מה לעשות |
 | --- | --- |
 | `enrollment failed` והלוג אומר שתוקף הטוקן פג | הפקודה תקפה 15 דקות. רעננו את לוח המחוונים, העתיקו פקודה חדשה והריצו אותה. |
-| `this installer targets systemd Linux; systemctl not found` | המתקין צריך Linux עם systemd. Windows, macOS ומערכות בלי systemd עדיין לא נתמכות. |
+| `this installer targets systemd Linux; systemctl not found` | ב-Linux המתקין צריך systemd. ל-Windows ול-macOS יש פקודה משלהם: בחרו את המערכת מעל הפקודה בלוח המחוונים. |
 | `unsupported CPU architecture` | נתמכים רק מחשבי 64 ביט (x86_64) ו-ARM 64 ביט (arm64). |
 | `no enrollment token` | העתיקו את כל הפקודה מלוח המחוונים, כולל `--token` וכל מה שאחריו. |
 | `failed to pull model '…'` | שם המודל שגוי, או שהוא לא נכנס ב-GPU שלכם. נסו מודל קטן יותר, למשל `--model qwen2.5:0.5b`. |

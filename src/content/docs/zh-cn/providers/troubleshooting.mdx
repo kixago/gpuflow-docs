@@ -37,7 +37,7 @@ journalctl -u gpuflow-agent -n 50   # the last 50 lines of its log
 | 您看到的 | 处理方法 |
 | --- | --- |
 | `enrollment failed`，并且日志显示令牌已过期 | 命令的有效期是 15 分钟。刷新仪表板，复制一条新命令并运行。 |
-| `this installer targets systemd Linux; systemctl not found` | 安装程序需要带 systemd 的 Linux。Windows、macOS 和没有 systemd 的系统暂不支持。 |
+| `this installer targets systemd Linux; systemctl not found` | 在 Linux 上，安装程序需要 systemd。Windows 和 macOS 有各自的命令：请在控制面板的命令上方选择您的系统。 |
 | `unsupported CPU architecture` | 只支持 64 位 PC（x86_64）和 64 位 ARM（arm64）。 |
 | `no enrollment token` | 从仪表板复制完整的命令，包括 `--token` 及其后面的所有内容。 |
 | `failed to pull model '…'` | 模型名称有误，或者模型装不进您的 GPU。换一个小一点的试试，例如 `--model qwen2.5:0.5b`。 |

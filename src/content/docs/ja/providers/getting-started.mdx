@@ -1,12 +1,12 @@
 ---
 title: GPU をオンラインにする
-description: GPU を搭載した Linux コンピューターでコマンドを 1 つ実行するだけで、GPUFlow でオンラインになり、貸し出せるようになります。Docker も SSH も、ポート開放も不要です。スクリーンショット付きの手順です。
+description: GPU を搭載したコンピューター（Linux、Windows、macOS）でコマンドを 1 つ実行するだけで、GPUFlow でオンラインになり、貸し出せるようになります。Docker も SSH も、ポート開放も不要です。スクリーンショット付きの手順です。
 sidebar:
   label: GPU をオンラインにする
   order: 1
 ---
 
-import { Aside, Steps } from '@astrojs/starlight/components';
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import addMachine from '../../../../assets/screens/ja/provider-add-machine.png';
 import notListed from '../../../../assets/screens/ja/provider-not-listed.png';
@@ -16,13 +16,14 @@ GPU を搭載したコンピューターで、**コマンドを 1 つ**実行し
 
 ## 必要なもの
 
-- **systemd を使う 64 ビット Linux** が動いているコンピューター。Ubuntu、Debian、Fedora、Arch、openSUSE と、それらの派生ディストリビューションで動きます。一般的な PC（x86_64）と ARM（arm64）のどちらでもかまいません。
-- GPU。**動作を確認しているのは NVIDIA です。** AMD のカードも Ollama の ROCm 対応で動きますが、ダッシュボードにはまだ AMD の GPU の詳細が表示されません。
-- そのコンピューターで `sudo` を使える権限。
+- **Linux:** systemd を使う 64 ビット版。Ubuntu、Debian、Fedora、Arch、openSUSE と、それらの派生ディストリビューションで動きます。通常の PC（x86_64）と ARM（arm64）のどちらでも構いません。`sudo` を使える権限が必要です。
+- **Windows:** 64 ビット版の Windows 10（22H2）または 11。NVIDIA のカードと最新のドライバーが必要です。管理者権限は不要です。
+- **macOS:** Apple シリコン搭載の Mac で、macOS 14（Sonoma）以降。Intel Mac にもインストールできますが、モデルが CPU で動くため、貸し出すには遅すぎます。
+- GPU。**動作を確認しているのは NVIDIA です。** Linux では AMD のカードも Ollama の ROCm 対応で動きますが、ダッシュボードにはまだ AMD の GPU の詳細が表示されません。Windows では、今のところ NVIDIA のカードだけが認識されます。
 - GPUFlow のアカウント。[こちらから作成できます](https://gpuflow.app/ja/join)。メールアドレスの確認も済ませてください。報酬を受け取るのに必要です。
 
 <Aside>
-Windows と macOS 用のインストーラーはまだありません。
+Windows と macOS では、コンピューターにサインインしている間だけ GPU がオンラインになります。これらのシステムでは Ollama がそのように動くためです。Linux では起動時からサービスとして動きます。
 </Aside>
 
 ## 1. インストールコマンドをコピーする
@@ -31,17 +32,38 @@ Windows と macOS 用のインストーラーはまだありません。
 
 1. **ダッシュボード** を開き、左のメニューにある **マイマシン** をクリックします。
 2. **コマンド 1 つで GPU を追加** で、**このマシンの用途は？** を **新しい出品（オンラインになってから設定）** のままにします。
-3. コマンドの横にある **コピー** をクリックします。
+3. コマンドの上で、GPU を搭載したコンピューターのシステム（**Linux**、**macOS**、**Windows**）を選びます。
+4. コマンドの横にある **コピー** をクリックします。
 
 </Steps>
 
 <Image src={addMachine} alt="マイマシン。コマンドの欄と「コピー」ボタンが強調表示されている" />
 
-コマンドは次のような形です（末尾にはあなた専用のトークンが入ります）。
+コマンドは次のような形です（あなた専用のトークンが入ります）。
+
+<Tabs syncKey="os">
+<TabItem label="Linux">
 
 ```bash
 curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token eyJhbGciOi...
 ```
+
+</TabItem>
+<TabItem label="macOS">
+
+```bash
+curl -fsSL https://gpuflow.app/downloads/install.sh | bash -s -- --token eyJhbGciOi...
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+$env:GPUFLOW_ENROLLMENT_TOKEN='eyJhbGciOi...'; irm https://gpuflow.app/downloads/install.ps1 | iex
+```
+
+</TabItem>
+</Tabs>
 
 <Aside type="caution" title="15 分以内に使ってください">
 コマンドに含まれるトークンの有効期限は 15 分です。`enrollment failed` と表示され、ログにトークンの期限切れと書かれている場合は、ダッシュボードを再読み込みして新しいコマンドをコピーしてください。
@@ -51,7 +73,7 @@ curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token ey
 
 <Steps>
 
-1. GPU を搭載したコンピューターで、ターミナルを開きます。
+1. GPU を搭載したコンピューターで、ターミナルを開きます。Windows では、スタートメニューから **PowerShell** を開きます。
 2. コマンドを貼り付けて Enter キーを押します。`sudo` にパスワードを求められたら入力します。
 3. 次の行が表示されるまで待ちます。
 
@@ -81,7 +103,7 @@ curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token ey
 
 ## ほかのやり方
 
-**先に出品を作る場合:** **GPUを出品** をクリックしてフォームに入力し、**マシン** を **なし (後で紐付け)** のままにします。**マイGPU** で、その出品の下にある **オンラインにする** をクリックします。すると、コンピューターを*その*出品に紐付けるコマンドが表示されます。あとから紐付ける作業は必要ありません。
+**先に出品を作る場合:** **GPUを出品** をクリックしてフォームに入力し、**マシン** を **なし (後で紐付け)** のままにします。**マイGPU** で、その出品の下にある **オンラインにする** をクリックします。すると、コンピューターを*その*出品に紐付けるコマンドが表示されます。あとから紐付ける作業は必要ありません。マシンが接続するまで、掲載はあなただけに見える下書きです。マシンがオンラインになると、自動で公開されます。
 
 **コンピューターがオフラインと表示される場合:** **マイマシン** のオフラインのコンピューターには、それぞれのカードに専用のコマンドがあります。そのコンピューターで実行してください。エージェントが再インストールされ、**同じマシン**として戻ります。そのため出品も再び有効になり、重複したマシンは作られません。ダッシュボードのコマンドを同じコンピューターで 2 回実行しても、問題はありません。
 
@@ -101,6 +123,12 @@ curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token <y
 curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --model qwen2.5:14b
 ```
 
+macOS では、同じコマンドを `sudo` なしで使います。Windows では、ダッシュボードのコマンドの前に `$env:GPUFLOW_MODEL='llama3.1:8b';` を付けます。後からモデルを追加するには、次の 1 行で十分です。
+
+```powershell
+$env:GPUFLOW_MODEL='qwen2.5:14b'; irm https://gpuflow.app/downloads/install.ps1 | iex
+```
+
 OpenAI 互換のサーバーをすでに自分で動かしている場合は、`--engine none --ollama-url http://127.0.0.1:<port>` を加えてください。
 
 <Aside type="tip">
@@ -109,12 +137,36 @@ OpenAI 互換のサーバーをすでに自分で動かしている場合は、`
 
 ## 状態を確認する
 
+<Tabs syncKey="os">
+<TabItem label="Linux">
+
 ```bash
 systemctl status gpuflow-agent      # is it running?
 journalctl -u gpuflow-agent -f      # live log (Ctrl+C to stop)
 ```
 
-エージェントは、クラッシュや再起動のあと自動で再起動します。接続は `gpuflow.app` と `ws.gpuflow.app` への**外向き**のものだけです。そのため、ポート転送をしなくても、どの家庭用ルーターの内側でも動きます。
+</TabItem>
+<TabItem label="macOS">
+
+```bash
+launchctl print gui/$(id -u)/app.gpuflow.agent | grep state
+tail -f ~/Library/Application\ Support/GPUFlow/agent.log
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Get-Process gpuflow-agent
+Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50 -Wait
+```
+
+</TabItem>
+</Tabs>
+
+1 つ目のコマンドはエージェントが動いているかを表示し、2 つ目はログを流し続けます。
+
+エージェントは、クラッシュや再起動のあと自動で再起動します。接続は `gpuflow.app` と `ws.gpuflow.app` への**外向き**のものだけです。そのため、ポート転送をしなくても、どの家庭用ルーターの内側でも動きます。Windows では、エージェントはサインイン時に起動し、クラッシュ後に自動で再起動はしません。止まった場合は、サインインし直すか、ダッシュボードのコマンドをもう一度実行してください。
 
 ## ライブ統計
 
@@ -134,6 +186,7 @@ journalctl -u gpuflow-agent -f      # live log (Ctrl+C to stop)
 - **GPU がレンタルされたとき。**
 - **オフライン中の GPU を借り手が待っているとき**（GPU ごとに 1 日 1 回まで）。マシンを起動すると、レンタルを受けられます。
 - **出金が送信されたとき**、または完了しなかったとき。
+- **掲載にマシンがないまま 1 日たったとき**（1 回だけ）。メールから、設定を完了するコマンドに進めます。
 
 レンタルが終了したとき（収益の額が書かれています）と、収益が出金可能になったときには、**通知**が届きます。
 

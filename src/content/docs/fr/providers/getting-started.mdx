@@ -1,12 +1,12 @@
 ---
 title: Mettre votre GPU en ligne
-description: Lancez une seule commande sur un ordinateur Linux équipé d'un GPU, et il est en ligne et disponible à la location sur GPUFlow. Sans Docker, sans SSH, sans ouvrir de ports. Étape par étape avec captures d'écran.
+description: Lancez une seule commande sur un ordinateur équipé d'un GPU (Linux, Windows ou macOS), et il est en ligne et disponible à la location sur GPUFlow. Sans Docker, sans SSH, sans ouvrir de ports. Étape par étape avec captures d'écran.
 sidebar:
   label: Mettre votre GPU en ligne
   order: 1
 ---
 
-import { Aside, Steps } from '@astrojs/starlight/components';
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import addMachine from '../../../../assets/screens/fr/provider-add-machine.png';
 import notListed from '../../../../assets/screens/fr/provider-not-listed.png';
@@ -16,13 +16,14 @@ Vous lancez **une seule commande** sur l'ordinateur équipé du GPU. Elle instal
 
 ## Ce qu'il vous faut
 
-- Un ordinateur sous **Linux 64 bits avec systemd**. Ubuntu, Debian, Fedora, Arch, openSUSE et leurs dérivés fonctionnent tous. Les PC classiques (x86_64) comme les machines ARM (arm64) conviennent.
-- Un GPU. **NVIDIA est la configuration testée.** Les cartes AMD fonctionnent grâce à la prise en charge ROCm d'Ollama, mais le tableau de bord n'affiche pas encore les détails des GPU AMD.
-- Le droit d'utiliser `sudo` sur cet ordinateur.
+- **Linux :** 64 bits avec systemd. Ubuntu, Debian, Fedora, Arch, openSUSE et leurs dérivés fonctionnent tous, sur les PC classiques (x86_64) comme sur ARM (arm64). Vous devez avoir le droit d'utiliser `sudo`.
+- **Windows :** Windows 10 (22H2) ou 11, 64 bits, avec une carte NVIDIA et un pilote à jour. Les droits d'administrateur ne sont pas nécessaires.
+- **macOS :** macOS 14 (Sonoma) ou plus récent sur un Mac Apple Silicon. L'installateur fonctionne aussi sur un Mac Intel, mais les modèles y tournent sur le processeur, ce qui est trop lent pour la location.
+- Un GPU. **NVIDIA est la configuration testée.** Sous Linux, les cartes AMD fonctionnent grâce à la prise en charge de ROCm par Ollama, mais le tableau de bord n'affiche pas encore les détails des GPU AMD. Sous Windows, seules les cartes NVIDIA sont reconnues pour l'instant.
 - Un compte GPUFlow. [Créez-en un ici](https://gpuflow.app/fr/join). Confirmez aussi votre adresse e-mail : c'est nécessaire pour être payé.
 
 <Aside>
-Il n'existe pas encore d'installateur pour Windows ou macOS.
+Sous Windows et macOS, votre GPU est en ligne tant que votre session est ouverte sur l'ordinateur, car c'est ainsi qu'Ollama y fonctionne. Sous Linux, tout tourne comme un service dès le démarrage.
 </Aside>
 
 ## 1. Copier votre commande d'installation
@@ -31,17 +32,38 @@ Il n'existe pas encore d'installateur pour Windows ou macOS.
 
 1. Ouvrez votre **Tableau de bord** et cliquez sur **Mes machines** dans le menu de gauche.
 2. Sous **Ajouter un GPU en une commande**, laissez **À quoi sert cette machine ?** sur **Une nouvelle annonce (à configurer une fois en ligne)**.
-3. Cliquez sur **Copier** à côté de la commande.
+3. Au-dessus de la commande, choisissez le système de l'ordinateur équipé du GPU : **Linux**, **macOS** ou **Windows**.
+4. Cliquez sur **Copier** à côté de la commande.
 
 </Steps>
 
 <Image src={addMachine} alt="Mes machines : le cadre de la commande et son bouton Copier mis en évidence" />
 
-La commande ressemble à ceci (la vôtre se termine par votre propre jeton) :
+La commande ressemble à ceci (la vôtre contient votre propre jeton) :
+
+<Tabs syncKey="os">
+<TabItem label="Linux">
 
 ```bash
 curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token eyJhbGciOi...
 ```
+
+</TabItem>
+<TabItem label="macOS">
+
+```bash
+curl -fsSL https://gpuflow.app/downloads/install.sh | bash -s -- --token eyJhbGciOi...
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+$env:GPUFLOW_ENROLLMENT_TOKEN='eyJhbGciOi...'; irm https://gpuflow.app/downloads/install.ps1 | iex
+```
+
+</TabItem>
+</Tabs>
 
 <Aside type="caution" title="Utilisez-la dans les 15 minutes">
 Le jeton contenu dans la commande n'est valable que 15 minutes. Si vous voyez `enrollment failed` et que le journal indique que le jeton a expiré, rechargez le tableau de bord et copiez une nouvelle commande.
@@ -51,7 +73,7 @@ Le jeton contenu dans la commande n'est valable que 15 minutes. Si vous voyez `e
 
 <Steps>
 
-1. Sur l'ordinateur équipé du GPU, ouvrez un terminal.
+1. Sur l'ordinateur équipé du GPU, ouvrez un terminal. Sous Windows, ouvrez **PowerShell** depuis le menu Démarrer.
 2. Collez la commande et appuyez sur Entrée. Saisissez votre mot de passe si `sudo` le demande.
 3. Attendez cette ligne :
 
@@ -81,7 +103,7 @@ Ouvrez **Mes GPU**. Votre annonce affiche la machine avec un point vert. Elle ap
 
 ## Autres façons de procéder
 
-**L'annonce d'abord :** cliquez sur **Lister un GPU**, remplissez le formulaire et laissez **Machine** sur **Aucune, associer plus tard**. Dans **Mes GPU**, cliquez sur **Mettre en ligne** sous l'annonce. Vous obtenez une commande qui associe l'ordinateur à *cette* annonce : il n'y a rien à relier ensuite.
+**L'annonce d'abord :** cliquez sur **Lister un GPU**, remplissez le formulaire et laissez **Machine** sur **Aucune, associer plus tard**. Dans **Mes GPU**, cliquez sur **Mettre en ligne** sous l'annonce. Vous obtenez une commande qui associe l'ordinateur à *cette* annonce : il n'y a rien à relier ensuite. Tant que sa machine n'est pas connectée, l'annonce reste un brouillon que vous seul voyez. Elle est publiée automatiquement dès que la machine est en ligne.
 
 **Un ordinateur affiche Hors ligne :** chaque ordinateur hors ligne dans **Mes machines** a sa propre commande, directement sur sa carte. Lancez-la sur cet ordinateur. Elle réinstalle l'agent et rétablit **la même machine** : son annonce redevient active et aucun doublon n'est créé. Lancer deux fois une commande du tableau de bord sur le même ordinateur ne pose jamais de problème.
 
@@ -101,6 +123,12 @@ Pour ajouter plus tard un modèle sur un ordinateur déjà en ligne, vous n'avez
 curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --model qwen2.5:14b
 ```
 
+Sous macOS, utilisez les mêmes commandes sans `sudo`. Sous Windows, placez `$env:GPUFLOW_MODEL='llama3.1:8b';` devant la commande de votre tableau de bord. Pour ajouter un modèle plus tard, ceci suffit :
+
+```powershell
+$env:GPUFLOW_MODEL='qwen2.5:14b'; irm https://gpuflow.app/downloads/install.ps1 | iex
+```
+
 Vous faites déjà tourner votre propre serveur compatible OpenAI ? Ajoutez `--engine none --ollama-url http://127.0.0.1:<port>`.
 
 <Aside type="tip">
@@ -109,12 +137,36 @@ Indiquez dans la description de votre annonce les modèles que vous proposez. C'
 
 ## Surveiller l'agent
 
+<Tabs syncKey="os">
+<TabItem label="Linux">
+
 ```bash
 systemctl status gpuflow-agent      # est-il en marche ?
 journalctl -u gpuflow-agent -f      # journal en direct (Ctrl+C pour arrêter)
 ```
 
-L'agent se relance tout seul après un plantage ou un redémarrage de l'ordinateur. Il n'établit que des connexions **sortantes**, vers `gpuflow.app` et `ws.gpuflow.app` : il fonctionne donc derrière n'importe quel routeur domestique, sans redirection de ports.
+</TabItem>
+<TabItem label="macOS">
+
+```bash
+launchctl print gui/$(id -u)/app.gpuflow.agent | grep state
+tail -f ~/Library/Application\ Support/GPUFlow/agent.log
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Get-Process gpuflow-agent
+Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50 -Wait
+```
+
+</TabItem>
+</Tabs>
+
+La première commande indique si l'agent fonctionne. La seconde affiche son journal en continu.
+
+L'agent se relance tout seul après un plantage ou un redémarrage de l'ordinateur. Il n'établit que des connexions **sortantes**, vers `gpuflow.app` et `ws.gpuflow.app` : il fonctionne donc derrière n'importe quel routeur domestique, sans redirection de ports. Sous Windows, l'agent démarre à l'ouverture de session et n'est pas relancé après un plantage ; s'il s'arrête, fermez puis rouvrez votre session ou relancez la commande du tableau de bord.
 
 ## Statistiques en direct
 
@@ -134,6 +186,7 @@ Vous recevez **un e-mail et une notification** (la cloche en haut du site) quand
 - **votre GPU est loué,**
 - **un locataire attend** votre GPU alors qu'il est hors ligne (au plus une fois par jour et par GPU). Allumez la machine pour prendre la location.
 - **un retrait est envoyé,** ou n'a pas abouti.
+- **une annonce est sans machine depuis un jour** (envoyé une seule fois). L'e-mail vous conduit à la commande qui termine l'installation.
 
 Vous recevez **une notification** quand une location se termine, avec ce que vous avez gagné, et quand des gains deviennent disponibles au retrait.
 

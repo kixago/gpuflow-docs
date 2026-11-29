@@ -1,12 +1,12 @@
 ---
 title: توصيل وحدة GPU بـ GPUFlow
-description: نفّذ أمراً واحداً على كمبيوتر يعمل بنظام Linux وفيه وحدة GPU، فتصبح متصلة وجاهزة للتأجير على GPUFlow. بدون Docker، وبدون SSH، وبدون فتح منافذ. خطوة بخطوة مع لقطات شاشة.
+description: نفّذ أمراً واحداً على كمبيوتر فيه وحدة GPU يعمل بنظام Linux أو Windows أو macOS، فتصبح متصلة وجاهزة للتأجير على GPUFlow. بدون Docker، وبدون SSH، وبدون فتح منافذ. خطوة بخطوة مع لقطات شاشة.
 sidebar:
   label: توصيل وحدة GPU بـ GPUFlow
   order: 1
 ---
 
-import { Aside, Steps } from '@astrojs/starlight/components';
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import addMachine from '../../../../assets/screens/ar/provider-add-machine.png';
 import notListed from '../../../../assets/screens/ar/provider-not-listed.png';
@@ -16,13 +16,14 @@ import myGpus from '../../../../assets/screens/ar/provider-my-gpus.png';
 
 ## ما تحتاج إليه
 
-- كمبيوتر يعمل بنظام **Linux بإصدار 64-bit مع systemd**. تعمل Ubuntu وDebian وFedora وArch وopenSUSE والتوزيعات المشتقة منها. تصلح أجهزة الكمبيوتر العادية (x86_64) وأجهزة ARM (arm64) على حد سواء.
-- وحدة GPU. **بطاقات NVIDIA هي المسار الذي اختبرناه.** تعمل بطاقات AMD عبر دعم ROCm في Ollama، لكن لوحة التحكم لا تعرض تفاصيل وحدات AMD بعد.
-- صلاحية استخدام `sudo` على ذلك الكمبيوتر.
+- **Linux:** نظام 64 بت مع systemd. تعمل Ubuntu وDebian وFedora وArch وopenSUSE والتوزيعات القريبة منها، على الحواسيب العادية (x86_64) وعلى ARM (arm64). تحتاج إلى صلاحية استخدام `sudo`.
+- **Windows:** نظام Windows 10 (22H2) أو 11 بنسخة 64 بت، مع بطاقة NVIDIA وتعريف حديث. لا تحتاج إلى صلاحيات المسؤول.
+- **macOS:** نظام macOS 14 (Sonoma) أو أحدث على جهاز Mac بمعالج Apple Silicon. يعمل برنامج التثبيت أيضاً على Mac بمعالج Intel، لكن النماذج تعمل هناك على المعالج، وهذا أبطأ من أن يصلح للتأجير.
+- وحدة GPU. **NVIDIA هي الخيار المجرَّب.** على Linux تعمل بطاقات AMD عبر دعم ROCm في Ollama، لكن لوحة التحكم لا تعرض تفاصيل وحدات AMD بعد. على Windows لا يُتعرَّف حالياً إلا على بطاقات NVIDIA.
 - حساب على GPUFlow. [أنشئ حساباً من هنا](https://gpuflow.app/ar/join). أكّد عنوان بريدك الإلكتروني أيضاً، فأنت تحتاج إليه لاستلام أرباحك.
 
 <Aside>
-لا يوجد برنامج تثبيت لنظامي Windows وmacOS بعد.
+على Windows وmacOS تبقى وحدة GPU متصلة ما دمت مسجّلاً الدخول إلى الكمبيوتر، لأن Ollama يعمل هكذا على هذين النظامين. على Linux يعمل كل شيء كخدمة منذ بدء التشغيل.
 </Aside>
 
 ## 1. انسخ أمر التثبيت
@@ -31,17 +32,38 @@ import myGpus from '../../../../assets/screens/ar/provider-my-gpus.png';
 
 1. افتح **لوحة التحكم** وانقر على **أجهزتي** في القائمة على اليمين.
 2. تحت **أضف وحدة GPU بأمر واحد**، اترك **ما الغرض من هذا الجهاز؟** على **إعلان جديد (أعدّه بعد أن يتصل)**.
-3. انقر على **نسخ** بجانب الأمر.
+3. فوق الأمر، اختر نظام الكمبيوتر الذي فيه وحدة GPU: **Linux** أو **macOS** أو **Windows**.
+4. انقر على **نسخ** بجانب الأمر.
 
 </Steps>
 
 <Image src={addMachine} alt="صفحة أجهزتي مع إبراز خانة الأمر وزر النسخ" />
 
-يبدو الأمر هكذا (أمرك ينتهي برمز خاص بك):
+يبدو الأمر هكذا (أمرك يحتوي على رمز خاص بك):
+
+<Tabs syncKey="os">
+<TabItem label="Linux">
 
 ```bash
 curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token eyJhbGciOi...
 ```
+
+</TabItem>
+<TabItem label="macOS">
+
+```bash
+curl -fsSL https://gpuflow.app/downloads/install.sh | bash -s -- --token eyJhbGciOi...
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+$env:GPUFLOW_ENROLLMENT_TOKEN='eyJhbGciOi...'; irm https://gpuflow.app/downloads/install.ps1 | iex
+```
+
+</TabItem>
+</Tabs>
 
 <Aside type="caution" title="استخدمه خلال 15 دقيقة">
 الرمز الموجود في الأمر صالح لمدة 15 دقيقة فقط. إذا ظهرت لك الرسالة `enrollment failed` وذكر السجل أن صلاحية الرمز انتهت، فأعد تحميل لوحة التحكم وانسخ أمراً جديداً.
@@ -51,7 +73,7 @@ curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token ey
 
 <Steps>
 
-1. افتح الطرفية (terminal) على الكمبيوتر الذي فيه وحدة GPU.
+1. افتح الطرفية (terminal) على الكمبيوتر الذي فيه وحدة GPU. على Windows، افتح **PowerShell** من قائمة ابدأ.
 2. الصق الأمر واضغط Enter. اكتب كلمة المرور إذا طلبها `sudo`.
 3. انتظر ظهور هذا السطر:
 
@@ -81,7 +103,7 @@ curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token ey
 
 ## طرق أخرى
 
-**الإعلان أولاً:** انقر على **إدراج وحدة**، واملأ النموذج، واترك **الجهاز** على **لا شيء، الربط لاحقاً**. في **وحداتي**، انقر على **جعلها متصلة** تحت الإعلان. يعطيك ذلك أمراً يربط الكمبيوتر *بهذا الإعلان تحديداً*، فلا يبقى شيء تربطه بعد ذلك.
+**الإعلان أولاً:** انقر على **إدراج وحدة**، واملأ النموذج، واترك **الجهاز** على **لا شيء، الربط لاحقاً**. في **وحداتي**، انقر على **جعلها متصلة** تحت الإعلان. يعطيك ذلك أمراً يربط الكمبيوتر *بهذا الإعلان تحديداً*، فلا يبقى شيء تربطه بعد ذلك. إلى أن يتصل جهازه، يبقى العرض مسودة لا يراها غيرك. ويُنشر تلقائياً فور اتصال الجهاز.
 
 **كمبيوتر حالته غير متصلة:** لكل كمبيوتر غير متصل في **أجهزتي** أمر خاص به على بطاقته مباشرة. نفّذه على ذلك الكمبيوتر. يعيد الأمر تثبيت الوكيل ويعيد **الجهاز نفسه**، فيعود إعلانه إلى العمل ولا تُنشأ نسخة مكررة. تنفيذ أمر من لوحة التحكم مرتين على الكمبيوتر نفسه آمن دائماً.
 
@@ -101,6 +123,12 @@ curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --token <y
 curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --model qwen2.5:14b
 ```
 
+على macOS استخدم الأوامر نفسها بدون `sudo`. على Windows ضع `$env:GPUFLOW_MODEL='llama3.1:8b';` قبل الأمر المأخوذ من لوحة التحكم. ولإضافة نموذج لاحقاً يكفي هذا السطر:
+
+```powershell
+$env:GPUFLOW_MODEL='qwen2.5:14b'; irm https://gpuflow.app/downloads/install.ps1 | iex
+```
+
 تشغّل بالفعل خادمك الخاص المتوافق مع OpenAI؟ أضف `--engine none --ollama-url http://127.0.0.1:<port>`.
 
 <Aside type="tip">
@@ -109,12 +137,36 @@ curl -fsSL https://gpuflow.app/downloads/install.sh | sudo bash -s -- --model qw
 
 ## متابعة حالته
 
+<Tabs syncKey="os">
+<TabItem label="Linux">
+
 ```bash
 systemctl status gpuflow-agent      # هل يعمل؟
 journalctl -u gpuflow-agent -f      # السجل المباشر (Ctrl+C للإيقاف)
 ```
 
-يعيد الوكيل تشغيل نفسه بعد أي عطل أو إعادة تشغيل للكمبيوتر. لا ينشئ إلا اتصالات **صادرة**، إلى `gpuflow.app` و`ws.gpuflow.app`، لذا يعمل خلف أي راوتر منزلي دون إعادة توجيه المنافذ.
+</TabItem>
+<TabItem label="macOS">
+
+```bash
+launchctl print gui/$(id -u)/app.gpuflow.agent | grep state
+tail -f ~/Library/Application\ Support/GPUFlow/agent.log
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Get-Process gpuflow-agent
+Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50 -Wait
+```
+
+</TabItem>
+</Tabs>
+
+الأمر الأول يبيّن هل الوكيل يعمل. والثاني يعرض سجله باستمرار.
+
+يعيد الوكيل تشغيل نفسه بعد أي عطل أو إعادة تشغيل للكمبيوتر. لا ينشئ إلا اتصالات **صادرة**، إلى `gpuflow.app` و`ws.gpuflow.app`، لذا يعمل خلف أي راوتر منزلي دون إعادة توجيه المنافذ. على Windows يبدأ الوكيل عند تسجيل دخولك ولا يُعاد تشغيله بعد تعطّل؛ إذا توقف، سجّل الخروج ثم الدخول من جديد أو نفّذ أمر لوحة التحكم مرة أخرى.
 
 ## الإحصاءات المباشرة
 
@@ -134,6 +186,7 @@ journalctl -u gpuflow-agent -f      # السجل المباشر (Ctrl+C للإي
 - **تُستأجر وحدة GPU الخاصة بك،**
 - **ينتظر مستأجر** وحدتك بينما هي غير متصلة (مرة واحدة يومياً على الأكثر لكل وحدة). شغّل الجهاز لتحصل على الاستئجار.
 - **تُرسَل عملية سحب،** أو لا تكتمل.
+- **يبقى عرض يوماً كاملاً بلا جهاز** (يُرسل مرة واحدة). تأخذك الرسالة إلى الأمر الذي يكمل الإعداد.
 
 يصلك **إشعار** عندما ينتهي استئجار، مع ما ربحته منه، وعندما تصبح الأرباح جاهزة للسحب.
 

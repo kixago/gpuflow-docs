@@ -37,7 +37,7 @@ journalctl -u gpuflow-agent -n 50   # 日誌的最後 50 行
 | 您看到的訊息 | 怎麼處理 |
 | --- | --- |
 | `enrollment failed`，而且日誌顯示權杖已過期 | 指令的有效時間是 15 分鐘。請重新載入儀表板，複製新的指令再執行。 |
-| `this installer targets systemd Linux; systemctl not found` | 安裝程式需要使用 systemd 的 Linux。目前還不支援 Windows、macOS 和沒有 systemd 的系統。 |
+| `this installer targets systemd Linux; systemctl not found` | 在 Linux 上，安裝程式需要 systemd。Windows 和 macOS 有各自的指令：請在控制台的指令上方選擇您的系統。 |
 | `unsupported CPU architecture` | 只支援 64 位元 PC（x86_64）和 64 位元 ARM（arm64）。 |
 | `no enrollment token` | 從儀表板複製完整的指令，包括 `--token` 和它後面的所有內容。 |
 | `failed to pull model '…'` | 模型名稱錯誤，或模型放不進您的 GPU。請改用較小的模型，例如 `--model qwen2.5:0.5b`。 |

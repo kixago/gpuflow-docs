@@ -37,7 +37,7 @@ journalctl -u gpuflow-agent -n 50   # the last 50 lines of its log
 | Что вы видите | Что делать |
 | --- | --- |
 | `enrollment failed`, а в логе написано, что срок токена истёк | Команда действует 15 минут. Обновите панель управления, скопируйте новую команду и выполните её. |
-| `this installer targets systemd Linux; systemctl not found` | Установщику нужен Linux с systemd. Windows, macOS и системы без systemd пока не поддерживаются. |
+| `this installer targets systemd Linux; systemctl not found` | В Linux установщику нужен systemd. Для Windows и macOS есть своя команда: выберите систему над командой в панели. |
 | `unsupported CPU architecture` | Поддерживаются только 64-битные ПК (x86_64) и 64-битный ARM (arm64). |
 | `no enrollment token` | Скопируйте команду из панели управления целиком, включая `--token` и всё, что после него. |
 | `failed to pull model '…'` | Название модели указано неверно, или модель не помещается в ваш GPU. Попробуйте модель поменьше, например `--model qwen2.5:0.5b`. |
