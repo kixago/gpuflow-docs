@@ -20,7 +20,7 @@ You run **one command** on the computer with the GPU. It installs everything, co
 - **Windows:** Windows 10 (22H2) or 11, 64-bit, with an NVIDIA card and a current driver. You don't need Administrator rights.
 - **macOS:** macOS 14 (Sonoma) or newer on a Mac with Apple Silicon. The installer also runs on an Intel Mac, but models run on the CPU there, which is too slow to rent out.
 - A GPU. **NVIDIA is the tested path.** On Linux, AMD cards work through Ollama's ROCm support, but the dashboard doesn't show AMD GPU details yet. On Windows, only NVIDIA cards are recognized for now.
-- A GPUFlow account. [Create one here](https://gpuflow.app/en/join). Confirm your email address too; you need it to get paid.
+- A GPUFlow account. [Create one here](https://gpuflow.app/en/join). Confirm your email address too: your listing goes live only once it's confirmed, and you need it to get paid.
 
 <Aside>
 On Windows and macOS your GPU is online while you are signed in to the computer, because that is how Ollama runs there. On Linux it runs as a service from startup.
@@ -65,11 +65,11 @@ $env:GPUFLOW_ENROLLMENT_TOKEN='eyJhbGciOi...'; irm https://gpuflow.app/downloads
 </TabItem>
 </Tabs>
 
-<Aside type="caution" title="Use it within 15 minutes">
-The token in the command is only valid for 15 minutes. If you see `enrollment failed` and the log says the token expired, reload the dashboard and copy a fresh command.
+<Aside type="caution" title="The command expires">
+The token in the command is valid for %install.tokenHours% hours. If you see `enrollment failed` and the log says the token expired, reload the dashboard and copy a fresh command.
 </Aside>
 
-**Rather not paste a command?** On Windows, click **Download installer** on the **Windows** tab and open the file it saves. It runs the same command with your token inside, so it is also valid for 15 minutes. Windows may ask you to confirm first, because the file comes from the internet. On Linux and macOS, use the command.
+**Rather not paste a command?** On Windows, click **Download installer** on the **Windows** tab and open the file it saves. It runs the same command with your token inside, so it is also valid for %install.tokenHours% hours. Windows may ask you to confirm first, because the file comes from the internet. On Linux and macOS, use the command.
 
 If anything doesn't work, [contact support](https://gpuflow.app/en/support) and we'll help you get connected.
 
@@ -84,6 +84,8 @@ If anything doesn't work, [contact support](https://gpuflow.app/en/support) and 
    ```
    Enrolled. gpuflow-agent is running.
    ```
+
+   On the first run, the installer sets up Ollama before this line appears. That is a large download, so it can take a while.
 
    Your computer is online from this moment. The installer then downloads an AI model, which can take a few minutes the first time.
 
@@ -101,13 +103,13 @@ Not sure what to write or what to charge? See [write a good listing](/providers/
 
 ## 4. Check that it's live
 
-Open **My GPUs**. Your listing shows the machine with a green dot. It now appears in the marketplace, and renters can rent it.
+Open **My GPUs**. Your listing shows the machine with a green dot. It now appears in the marketplace, and renters can rent it. If it doesn't appear there, confirm your email address. The listing goes live shortly after, as long as the machine is online.
 
 <Image src={myGpus} alt="My GPUs: a listing with its machine online and the Edit button highlighted" />
 
 ## Other ways to do it
 
-**Listing first:** click **List a GPU**, fill in the form and leave **Machine** on **None, attach one later**. On **My GPUs**, click **Bring Online** under the listing. That gives you a command that attaches the computer to *that* listing, so there is nothing to link afterwards. Until its machine connects, the listing is a draft that only you can see. It goes live by itself as soon as the machine is online.
+**Listing first:** click **List a GPU**, fill in the form and leave **Machine** on **None, attach one later**. On **My GPUs**, click **Bring Online** under the listing. That gives you a command that attaches the computer to *that* listing, so there is nothing to link afterwards. Until its machine connects, the listing is a draft that only you can see. It goes live by itself as soon as the machine is online. If your email address isn't confirmed yet, the listing also waits for that.
 
 **A computer shows Offline:** every offline computer on **My Machines** has its own command right on its card. Run it on that computer. It reinstalls the agent and brings back **the same machine**, so its listing lights up again and no duplicate is created. Running a dashboard command twice on the same computer is always safe.
 

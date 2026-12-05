@@ -6,7 +6,7 @@ sidebar:
   order: 6
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## D'abord, regardez l'agent
 
@@ -19,6 +19,27 @@ journalctl -u gpuflow-agent -n 50   # les 50 dernières lignes de son journal
 
 La plupart des réponses se trouvent dans ces 50 lignes.
 
+Sous macOS et Windows, utilisez plutôt ces commandes :
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+```bash
+launchctl print gui/$(id -u)/app.gpuflow.agent | grep state
+tail -n 50 ~/Library/Application\ Support/GPUFlow/agent.log
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Get-Process gpuflow-agent
+Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50
+```
+
+</TabItem>
+</Tabs>
+
 ## Ma machine affiche Hors ligne
 
 1. **L'ordinateur est-il allumé et connecté à Internet ?** L'agent doit pouvoir joindre `gpuflow.app` et `ws.gpuflow.app` sur le port 443 (HTTPS classique).
@@ -28,6 +49,8 @@ La plupart des réponses se trouvent dans ces 50 lignes.
    sudo systemctl start gpuflow-agent
    ```
 
+   Sous macOS et Windows, l'agent tourne tant que votre session est ouverte. S'il s'est arrêté, fermez puis rouvrez votre session, ou passez à l'étape 3.
+
 3. **Toujours hors ligne ?** Ouvrez **Mes machines**, copiez la commande sur la carte de cette machine et relancez-la. Elle réinstalle l'agent et conserve la même machine : son annonce revient d'elle-même.
 
 Une machine qui était hors ligne apparaît en ligne environ une minute après la connexion de l'agent.
@@ -36,7 +59,7 @@ Une machine qui était hors ligne apparaît en ligne environ une minute après l
 
 | Ce que vous voyez | Que faire |
 | --- | --- |
-| `enrollment failed` et le journal indique que le jeton a expiré | La commande est valable 15 minutes. Rechargez le tableau de bord, copiez une nouvelle commande et lancez-la. |
+| `enrollment failed` et le journal indique que le jeton a expiré | La commande est valable %install.tokenHours% heures. Rechargez le tableau de bord, copiez une nouvelle commande et lancez-la. |
 | `this installer targets systemd Linux; systemctl not found` | Sous Linux, l'installateur a besoin de systemd. Windows et macOS ont leur propre commande : choisissez votre système au-dessus de la commande dans le tableau de bord. |
 | `unsupported CPU architecture` | Seuls les PC 64 bits (x86_64) et l'ARM 64 bits (arm64) sont pris en charge. |
 | `no enrollment token` | Copiez la commande entière depuis le tableau de bord, y compris `--token` et tout ce qui suit. |
@@ -60,6 +83,29 @@ sudo rm -f /usr/local/bin/gpuflow-agent /etc/systemd/system/gpuflow-agent.servic
 sudo rm -rf /etc/gpuflow /var/lib/gpuflow /var/lib/private/gpuflow
 sudo systemctl daemon-reload
 ```
+
+Sous macOS et Windows, utilisez plutôt ces commandes :
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+```bash
+launchctl bootout gui/$(id -u)/app.gpuflow.agent
+rm ~/Library/LaunchAgents/app.gpuflow.agent.plist
+rm -r ~/Library/Application\ Support/GPUFlow
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Stop-Process -Name gpuflow-agent
+Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' GPUFlowAgent
+Remove-Item -Recurse "$env:LOCALAPPDATA\GPUFlow"
+```
+
+</TabItem>
+</Tabs>
 
 Ollama reste installé. Supprimez-le séparément si vous n'en voulez plus. Supprimez ensuite la machine dans **Mes machines** avec le bouton en forme de corbeille.
 

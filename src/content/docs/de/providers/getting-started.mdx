@@ -20,7 +20,7 @@ Sie führen auf dem Rechner mit der GPU **einen einzigen Befehl** aus. Er instal
 - **Windows:** Windows 10 (22H2) oder 11, 64 Bit, mit einer NVIDIA-Karte und aktuellem Treiber. Administratorrechte sind nicht nötig.
 - **macOS:** macOS 14 (Sonoma) oder neuer auf einem Mac mit Apple Silicon. Das Installationsprogramm läuft auch auf einem Intel-Mac, aber dort rechnen die Modelle auf der CPU, und das ist zum Vermieten zu langsam.
 - Eine GPU. **NVIDIA ist der getestete Weg.** Unter Linux funktionieren AMD-Karten über die ROCm-Unterstützung von Ollama, aber das Dashboard zeigt noch keine Details zu AMD-GPUs an. Unter Windows werden vorerst nur NVIDIA-Karten erkannt.
-- Ein GPUFlow-Konto. [Hier legen Sie eines an](https://gpuflow.app/de/join). Bestätigen Sie auch Ihre E-Mail-Adresse. Ohne Bestätigung können Sie sich nicht auszahlen lassen.
+- Ein GPUFlow-Konto. [Hier legen Sie eines an](https://gpuflow.app/de/join). Bestätigen Sie auch Ihre E-Mail-Adresse: Ihr Angebot geht erst nach der Bestätigung live, und ohne sie können Sie sich nicht auszahlen lassen.
 
 <Aside>
 Unter Windows und macOS ist Ihre GPU online, solange Sie am Rechner angemeldet sind, denn so läuft Ollama dort. Unter Linux läuft alles ab dem Systemstart als Dienst.
@@ -65,11 +65,11 @@ $env:GPUFLOW_ENROLLMENT_TOKEN='eyJhbGciOi...'; irm https://gpuflow.app/downloads
 </TabItem>
 </Tabs>
 
-<Aside type="caution" title="Innerhalb von 15 Minuten verwenden">
-Der Token im Befehl ist nur 15 Minuten gültig. Sehen Sie `enrollment failed` und steht im Log, dass der Token abgelaufen ist, laden Sie das Dashboard neu und kopieren Sie einen neuen Befehl.
+<Aside type="caution" title="Der Befehl läuft ab">
+Der Token im Befehl ist nur %install.tokenHours% Stunden gültig. Sehen Sie `enrollment failed` und steht im Log, dass der Token abgelaufen ist, laden Sie das Dashboard neu und kopieren Sie einen neuen Befehl.
 </Aside>
 
-**Lieber keinen Befehl einfügen?** Klicken Sie unter Windows im Tab **Windows** auf **Installer herunterladen** und öffnen Sie die gespeicherte Datei. Sie führt denselben Befehl mit Ihrem Token aus und ist deshalb ebenfalls 15 Minuten gültig. Windows fragt möglicherweise vorher nach, weil die Datei aus dem Internet stammt. Unter Linux und macOS verwenden Sie den Befehl.
+**Lieber keinen Befehl einfügen?** Klicken Sie unter Windows im Tab **Windows** auf **Installer herunterladen** und öffnen Sie die gespeicherte Datei. Sie führt denselben Befehl mit Ihrem Token aus und ist deshalb ebenfalls %install.tokenHours% Stunden gültig. Windows fragt möglicherweise vorher nach, weil die Datei aus dem Internet stammt. Unter Linux und macOS verwenden Sie den Befehl.
 
 Wenn etwas nicht funktioniert, [kontaktieren Sie den Support](https://gpuflow.app/de/support), und wir helfen Ihnen bei der Verbindung.
 
@@ -84,6 +84,8 @@ Wenn etwas nicht funktioniert, [kontaktieren Sie den Support](https://gpuflow.ap
    ```
    Enrolled. gpuflow-agent is running.
    ```
+
+   Beim ersten Durchlauf richtet der Installer zuerst Ollama ein, bevor diese Zeile erscheint. Das ist ein großer Download und kann eine Weile dauern.
 
    Ab diesem Moment ist Ihr Rechner online. Danach lädt das Installationsprogramm ein KI-Modell herunter. Das kann beim ersten Mal ein paar Minuten dauern.
 
@@ -101,13 +103,13 @@ Sie wissen nicht, was Sie schreiben oder verlangen sollen? Lesen Sie [Ein gutes 
 
 ## 4. Prüfen, ob es live ist
 
-Öffnen Sie **Meine GPUs**. Ihr Angebot zeigt den Rechner mit einem grünen Punkt. Es erscheint jetzt auf dem Marktplatz, und Mieter können es mieten.
+Öffnen Sie **Meine GPUs**. Ihr Angebot zeigt den Rechner mit einem grünen Punkt. Es erscheint jetzt auf dem Marktplatz, und Mieter können es mieten. Erscheint es dort nicht, bestätigen Sie Ihre E-Mail-Adresse. Kurz danach geht das Angebot live, solange der Rechner online ist.
 
 <Image src={myGpus} alt="Meine GPUs: ein Angebot mit seinem Rechner online und der Schaltfläche Bearbeiten hervorgehoben" />
 
 ## Andere Wege
 
-**Zuerst das Angebot:** Klicken Sie auf **GPU anbieten**, füllen Sie das Formular aus und lassen Sie **Rechner** auf **Keiner, später verknüpfen**. Klicken Sie dann unter **Meine GPUs** unter dem Angebot auf **Online schalten**. Sie bekommen einen Befehl, der den Rechner mit *genau diesem* Angebot verknüpft. Hinterher müssen Sie nichts mehr verknüpfen. Solange keine Maschine verbunden ist, bleibt das Angebot ein Entwurf, den nur Sie sehen. Es geht von selbst live, sobald die Maschine online ist.
+**Zuerst das Angebot:** Klicken Sie auf **GPU anbieten**, füllen Sie das Formular aus und lassen Sie **Rechner** auf **Keiner, später verknüpfen**. Klicken Sie dann unter **Meine GPUs** unter dem Angebot auf **Online schalten**. Sie bekommen einen Befehl, der den Rechner mit *genau diesem* Angebot verknüpft. Hinterher müssen Sie nichts mehr verknüpfen. Solange keine Maschine verbunden ist, bleibt das Angebot ein Entwurf, den nur Sie sehen. Es geht von selbst live, sobald die Maschine online ist. Ist Ihre E-Mail-Adresse noch nicht bestätigt, wartet das Angebot auch darauf.
 
 **Ein Rechner zeigt Offline:** Jeder Offline-Rechner unter **Meine Rechner** hat seinen eigenen Befehl direkt auf seiner Karte. Führen Sie ihn auf diesem Rechner aus. Er installiert den Agenten neu und bringt **denselben Rechner** zurück. Sein Angebot ist dann wieder aktiv, und es entsteht kein Duplikat. Einen Befehl aus dem Dashboard zweimal auf demselben Rechner auszuführen, ist immer unbedenklich.
 

@@ -6,7 +6,7 @@ sidebar:
   order: 6
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## まずエージェントの状態を見る
 
@@ -19,6 +19,27 @@ journalctl -u gpuflow-agent -n 50   # the last 50 lines of its log
 
 ほとんどの答えは、この 50 行の中にあります。
 
+macOS と Windows では、代わりに次のコマンドを使います。
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+```bash
+launchctl print gui/$(id -u)/app.gpuflow.agent | grep state
+tail -n 50 ~/Library/Application\ Support/GPUFlow/agent.log
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Get-Process gpuflow-agent
+Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50
+```
+
+</TabItem>
+</Tabs>
+
 ## マシンがオフラインと表示される
 
 1. **コンピューターの電源が入っていて、インターネットにつながっていますか。** エージェントは、ポート 443（通常の HTTPS）で `gpuflow.app` と `ws.gpuflow.app` に接続できる必要があります。
@@ -28,6 +49,8 @@ journalctl -u gpuflow-agent -n 50   # the last 50 lines of its log
    sudo systemctl start gpuflow-agent
    ```
 
+   macOS と Windows では、サインインしている間だけエージェントが動きます。止まっている場合は、いったんサインアウトしてサインインし直すか、手順 3 に進んでください。
+
 3. **それでもオフラインの場合:** **マイマシン** を開き、そのマシンのカードにあるコマンドをコピーして、もう一度実行します。エージェントが再インストールされ、同じマシンのまま戻るので、出品も自動で元に戻ります。
 
 オフラインだったマシンは、エージェントが接続してから 1 分ほどでオンラインと表示されます。
@@ -36,7 +59,7 @@ journalctl -u gpuflow-agent -n 50   # the last 50 lines of its log
 
 | 表示 | 対処法 |
 | --- | --- |
-| `enrollment failed` と表示され、ログにトークンの期限切れと書かれている | コマンドの有効期限は 15 分です。ダッシュボードを再読み込みし、新しいコマンドをコピーして実行してください。 |
+| `enrollment failed` と表示され、ログにトークンの期限切れと書かれている | コマンドの有効期限は %install.tokenHours% 時間です。ダッシュボードを再読み込みし、新しいコマンドをコピーして実行してください。 |
 | `this installer targets systemd Linux; systemctl not found` | Linux では、インストーラーに systemd が必要です。Windows と macOS には専用のコマンドがあります。ダッシュボードでコマンドの上からシステムを選んでください。 |
 | `unsupported CPU architecture` | 対応しているのは 64 ビットの PC（x86_64）と 64 ビットの ARM（arm64）だけです。 |
 | `no enrollment token` | `--token` とそのあとの部分も含めて、ダッシュボードからコマンド全体をコピーしてください。 |
@@ -60,6 +83,29 @@ sudo rm -f /usr/local/bin/gpuflow-agent /etc/systemd/system/gpuflow-agent.servic
 sudo rm -rf /etc/gpuflow /var/lib/gpuflow /var/lib/private/gpuflow
 sudo systemctl daemon-reload
 ```
+
+macOS と Windows では、代わりに次のコマンドを使います。
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+```bash
+launchctl bootout gui/$(id -u)/app.gpuflow.agent
+rm ~/Library/LaunchAgents/app.gpuflow.agent.plist
+rm -r ~/Library/Application\ Support/GPUFlow
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Stop-Process -Name gpuflow-agent
+Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' GPUFlowAgent
+Remove-Item -Recurse "$env:LOCALAPPDATA\GPUFlow"
+```
+
+</TabItem>
+</Tabs>
 
 Ollama はインストールされたまま残ります。不要な場合は、別に削除してください。最後に、**マイマシン** のゴミ箱ボタンでマシンを削除します。
 

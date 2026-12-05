@@ -20,7 +20,7 @@ import myGpus from '../../../../assets/screens/zh-cn/provider-my-gpus.png';
 - **Windows：** 64 位 Windows 10（22H2）或 11，配有 NVIDIA 显卡和较新的驱动。不需要管理员权限。
 - **macOS：** 搭载 Apple 芯片的 Mac，macOS 14（Sonoma）或更高版本。Intel Mac 也能安装，但模型只能在 CPU 上运行，速度太慢，不适合出租。
 - 一块 GPU。**经过测试的是 NVIDIA。** 在 Linux 上，AMD 显卡可通过 Ollama 的 ROCm 支持工作，但控制面板暂时不显示 AMD GPU 的详细信息。在 Windows 上，目前只识别 NVIDIA 显卡。
-- 一个 GPUFlow 账户。[在这里创建](https://gpuflow.app/zh-CN/join)。也请验证您的电子邮件地址，收款时需要用到。
+- 一个 GPUFlow 账户。[在这里创建](https://gpuflow.app/zh-CN/join)。也请验证您的电子邮件地址：验证后您的上架信息才会发布，收款时也需要用到。
 
 <Aside>
 在 Windows 和 macOS 上，只要您保持登录电脑，GPU 就在线，因为 Ollama 在这些系统上就是这样运行的。在 Linux 上，它从开机起作为服务运行。
@@ -65,11 +65,11 @@ $env:GPUFLOW_ENROLLMENT_TOKEN='eyJhbGciOi...'; irm https://gpuflow.app/downloads
 </TabItem>
 </Tabs>
 
-<Aside type="caution" title="请在 15 分钟内使用">
-命令中的令牌只在 15 分钟内有效。如果您看到 `enrollment failed`，并且日志显示令牌已过期，请刷新仪表板，复制一条新命令。
+<Aside type="caution" title="命令会过期">
+命令中的令牌只在 %install.tokenHours% 小时内有效。如果您看到 `enrollment failed`，并且日志显示令牌已过期，请刷新仪表板，复制一条新命令。
 </Aside>
 
-**不想粘贴命令？** 在 Windows 上，点击 **Windows** 选项卡中的 **下载安装程序**，然后打开保存的文件。它运行的是带有您令牌的同一条命令，因此同样只在 15 分钟内有效。由于文件来自互联网，Windows 可能会先要求您确认。在 Linux 和 macOS 上，请使用命令。
+**不想粘贴命令？** 在 Windows 上，点击 **Windows** 选项卡中的 **下载安装程序**，然后打开保存的文件。它运行的是带有您令牌的同一条命令，因此同样只在 %install.tokenHours% 小时内有效。由于文件来自互联网，Windows 可能会先要求您确认。在 Linux 和 macOS 上，请使用命令。
 
 如果遇到问题，请[联系客服](https://gpuflow.app/zh-CN/support)，我们会帮您连接。
 
@@ -84,6 +84,8 @@ $env:GPUFLOW_ENROLLMENT_TOKEN='eyJhbGciOi...'; irm https://gpuflow.app/downloads
    ```
    Enrolled. gpuflow-agent is running.
    ```
+
+   首次运行时，安装程序会先安装 Ollama，然后才出现这一行。下载量较大，可能需要等一会儿。
 
    从这一刻起，您的电脑就上线了。随后安装程序会下载一个 AI 模型，第一次可能需要几分钟。
 
@@ -101,13 +103,13 @@ $env:GPUFLOW_ENROLLMENT_TOKEN='eyJhbGciOi...'; irm https://gpuflow.app/downloads
 
 ## 4. 确认已上线
 
-打开 **我的 GPU**。您的上架信息会显示这台机器，旁边有一个绿点。它现在已出现在市场中，租用者可以租用它了。
+打开 **我的 GPU**。您的上架信息会显示这台机器，旁边有一个绿点。它现在已出现在市场中，租用者可以租用它了。如果没有出现，请验证您的电子邮件地址。只要机器在线，验证后很快就会发布。
 
 <Image src={myGpus} alt="我的 GPU：一条机器在线的上架信息，“编辑”按钮已高亮" />
 
 ## 其他方式
 
-**先创建上架信息**：点击 **上架 GPU**，填写表单，**机器** 保持为 **无，稍后绑定**。在 **我的 GPU** 中，点击该上架信息下方的 **上线**。您会得到一条命令，它会把电脑关联到*这条*上架信息，之后不需要再做关联。在机器连接之前，这个项目是只有您能看到的草稿。机器一上线，它就会自动发布。
+**先创建上架信息**：点击 **上架 GPU**，填写表单，**机器** 保持为 **无，稍后绑定**。在 **我的 GPU** 中，点击该上架信息下方的 **上线**。您会得到一条命令，它会把电脑关联到*这条*上架信息，之后不需要再做关联。在机器连接之前，这个项目是只有您能看到的草稿。机器一上线，它就会自动发布。如果您的电子邮件地址还没有验证，它也要等到验证之后才会发布。
 
 **电脑显示离线**：**我的机器** 中每台离线电脑的卡片上都有它自己的命令。在那台电脑上运行它。它会重新安装代理，并恢复**同一台机器**，因此它的上架信息会重新生效，不会产生重复。在同一台电脑上把仪表板中的命令运行两次，也始终是安全的。
 

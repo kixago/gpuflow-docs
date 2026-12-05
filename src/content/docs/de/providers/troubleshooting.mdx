@@ -6,7 +6,7 @@ sidebar:
   order: 6
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## Zuerst den Agenten ansehen
 
@@ -19,6 +19,27 @@ journalctl -u gpuflow-agent -n 50   # die letzten 50 Zeilen seines Logs
 
 Die meisten Antworten stehen in diesen 50 Zeilen.
 
+Unter macOS und Windows verwenden Sie stattdessen diese Befehle:
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+```bash
+launchctl print gui/$(id -u)/app.gpuflow.agent | grep state
+tail -n 50 ~/Library/Application\ Support/GPUFlow/agent.log
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Get-Process gpuflow-agent
+Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50
+```
+
+</TabItem>
+</Tabs>
+
 ## Mein Rechner zeigt Offline
 
 1. **Ist der Rechner eingeschaltet und mit dem Internet verbunden?** Der Agent muss `gpuflow.app` und `ws.gpuflow.app` über Port 443 (normales HTTPS) erreichen.
@@ -28,6 +49,8 @@ Die meisten Antworten stehen in diesen 50 Zeilen.
    sudo systemctl start gpuflow-agent
    ```
 
+   Unter macOS und Windows läuft der Agent, solange Sie angemeldet sind. Läuft er nicht mehr, melden Sie sich ab und wieder an oder machen Sie mit Schritt 3 weiter.
+
 3. **Immer noch offline?** Öffnen Sie **Meine Rechner**, kopieren Sie den Befehl auf der Karte dieses Rechners und führen Sie ihn erneut aus. Er installiert den Agenten neu und behält denselben Rechner bei. Das Angebot ist dann von selbst wieder da.
 
 Ein Rechner, der offline war, erscheint etwa eine Minute nach dem Verbinden des Agenten wieder als online.
@@ -36,7 +59,7 @@ Ein Rechner, der offline war, erscheint etwa eine Minute nach dem Verbinden des 
 
 | Sie sehen | Was Sie tun |
 | --- | --- |
-| `enrollment failed`, und im Log steht, dass der Token abgelaufen ist | Der Befehl ist 15 Minuten gültig. Laden Sie das Dashboard neu, kopieren Sie einen neuen Befehl und führen Sie ihn aus. |
+| `enrollment failed`, und im Log steht, dass der Token abgelaufen ist | Der Befehl ist %install.tokenHours% Stunden gültig. Laden Sie das Dashboard neu, kopieren Sie einen neuen Befehl und führen Sie ihn aus. |
 | `this installer targets systemd Linux; systemctl not found` | Unter Linux braucht das Installationsprogramm systemd. Für Windows und macOS gibt es einen eigenen Befehl: Wählen Sie im Dashboard über dem Befehl Ihr System. |
 | `unsupported CPU architecture` | Unterstützt werden nur 64-Bit-PCs (x86_64) und 64-Bit-ARM (arm64). |
 | `no enrollment token` | Kopieren Sie den ganzen Befehl aus dem Dashboard, einschließlich `--token` und allem, was danach kommt. |
@@ -60,6 +83,29 @@ sudo rm -f /usr/local/bin/gpuflow-agent /etc/systemd/system/gpuflow-agent.servic
 sudo rm -rf /etc/gpuflow /var/lib/gpuflow /var/lib/private/gpuflow
 sudo systemctl daemon-reload
 ```
+
+Unter macOS und Windows verwenden Sie stattdessen diese Befehle:
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+```bash
+launchctl bootout gui/$(id -u)/app.gpuflow.agent
+rm ~/Library/LaunchAgents/app.gpuflow.agent.plist
+rm -r ~/Library/Application\ Support/GPUFlow
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Stop-Process -Name gpuflow-agent
+Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' GPUFlowAgent
+Remove-Item -Recurse "$env:LOCALAPPDATA\GPUFlow"
+```
+
+</TabItem>
+</Tabs>
 
 Ollama bleibt installiert. Entfernen Sie es separat, wenn Sie es nicht brauchen. Entfernen Sie danach den Rechner unter **Meine Rechner** mit dem Papierkorb-Symbol.
 

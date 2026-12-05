@@ -6,7 +6,7 @@ sidebar:
   order: 6
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## أولاً، افحص الوكيل
 
@@ -19,6 +19,27 @@ journalctl -u gpuflow-agent -n 50   # آخر 50 سطراً من السجل
 
 معظم الإجابات موجودة في هذه الأسطر الخمسين.
 
+على macOS وWindows استخدم هذه الأوامر بدلاً منها:
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+```bash
+launchctl print gui/$(id -u)/app.gpuflow.agent | grep state
+tail -n 50 ~/Library/Application\ Support/GPUFlow/agent.log
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Get-Process gpuflow-agent
+Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50
+```
+
+</TabItem>
+</Tabs>
+
 ## جهازي يظهر غير متصل
 
 1. **هل الكمبيوتر يعمل ومتصل بالإنترنت؟** يحتاج الوكيل إلى الوصول إلى `gpuflow.app` و`ws.gpuflow.app` على المنفذ 443 (اتصال HTTPS عادي).
@@ -28,6 +49,8 @@ journalctl -u gpuflow-agent -n 50   # آخر 50 سطراً من السجل
    sudo systemctl start gpuflow-agent
    ```
 
+   على macOS وWindows يعمل الوكيل ما دمت مسجّلاً الدخول. إذا توقف، فسجّل الخروج ثم الدخول من جديد، أو انتقل إلى الخطوة 3.
+
 3. **ما زال غير متصل؟** افتح **أجهزتي**، وانسخ الأمر الموجود على بطاقة ذلك الجهاز ونفّذه مرة أخرى. يعيد الأمر تثبيت الوكيل ويحتفظ بالجهاز نفسه، فيعود إعلانه تلقائياً.
 
 الجهاز الذي كان غير متصل يظهر متصلاً خلال دقيقة تقريباً من اتصال الوكيل.
@@ -36,7 +59,7 @@ journalctl -u gpuflow-agent -n 50   # آخر 50 سطراً من السجل
 
 | ما تراه | ما العمل |
 | --- | --- |
-| `enrollment failed` ويذكر السجل أن صلاحية الرمز انتهت | الأمر صالح لمدة 15 دقيقة. أعد تحميل لوحة التحكم، وانسخ أمراً جديداً ونفّذه. |
+| `enrollment failed` ويذكر السجل أن صلاحية الرمز انتهت | الأمر صالح لمدة %install.tokenHours% ساعة. أعد تحميل لوحة التحكم، وانسخ أمراً جديداً ونفّذه. |
 | `this installer targets systemd Linux; systemctl not found` | على Linux يحتاج برنامج التثبيت إلى systemd. لنظامي Windows وmacOS أمر خاص: اختر نظامك فوق الأمر في لوحة التحكم. |
 | `unsupported CPU architecture` | الأجهزة المدعومة هي فقط أجهزة الكمبيوتر العادية بإصدار 64-bit (x86_64) وأجهزة ARM بإصدار 64-bit (arm64). |
 | `no enrollment token` | انسخ الأمر كاملاً من لوحة التحكم، بما في ذلك `--token` وكل ما بعده. |
@@ -60,6 +83,29 @@ sudo rm -f /usr/local/bin/gpuflow-agent /etc/systemd/system/gpuflow-agent.servic
 sudo rm -rf /etc/gpuflow /var/lib/gpuflow /var/lib/private/gpuflow
 sudo systemctl daemon-reload
 ```
+
+على macOS وWindows استخدم هذه الأوامر بدلاً منها:
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+```bash
+launchctl bootout gui/$(id -u)/app.gpuflow.agent
+rm ~/Library/LaunchAgents/app.gpuflow.agent.plist
+rm -r ~/Library/Application\ Support/GPUFlow
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Stop-Process -Name gpuflow-agent
+Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' GPUFlowAgent
+Remove-Item -Recurse "$env:LOCALAPPDATA\GPUFlow"
+```
+
+</TabItem>
+</Tabs>
 
 يبقى Ollama مثبتاً. أزِله بشكل منفصل إذا لم تكن تريده. بعد ذلك احذف الجهاز من **أجهزتي** بزر سلة المهملات.
 

@@ -20,7 +20,7 @@ Vous lancez **une seule commande** sur l'ordinateur équipé du GPU. Elle instal
 - **Windows :** Windows 10 (22H2) ou 11, 64 bits, avec une carte NVIDIA et un pilote à jour. Les droits d'administrateur ne sont pas nécessaires.
 - **macOS :** macOS 14 (Sonoma) ou plus récent sur un Mac Apple Silicon. L'installateur fonctionne aussi sur un Mac Intel, mais les modèles y tournent sur le processeur, ce qui est trop lent pour la location.
 - Un GPU. **NVIDIA est la configuration testée.** Sous Linux, les cartes AMD fonctionnent grâce à la prise en charge de ROCm par Ollama, mais le tableau de bord n'affiche pas encore les détails des GPU AMD. Sous Windows, seules les cartes NVIDIA sont reconnues pour l'instant.
-- Un compte GPUFlow. [Créez-en un ici](https://gpuflow.app/fr/join). Confirmez aussi votre adresse e-mail : c'est nécessaire pour être payé.
+- Un compte GPUFlow. [Créez-en un ici](https://gpuflow.app/fr/join). Confirmez aussi votre adresse e-mail : votre annonce n'est publiée qu'une fois l'adresse confirmée, et c'est nécessaire pour être payé.
 
 <Aside>
 Sous Windows et macOS, votre GPU est en ligne tant que votre session est ouverte sur l'ordinateur, car c'est ainsi qu'Ollama y fonctionne. Sous Linux, tout tourne comme un service dès le démarrage.
@@ -65,11 +65,11 @@ $env:GPUFLOW_ENROLLMENT_TOKEN='eyJhbGciOi...'; irm https://gpuflow.app/downloads
 </TabItem>
 </Tabs>
 
-<Aside type="caution" title="Utilisez-la dans les 15 minutes">
-Le jeton contenu dans la commande n'est valable que 15 minutes. Si vous voyez `enrollment failed` et que le journal indique que le jeton a expiré, rechargez le tableau de bord et copiez une nouvelle commande.
+<Aside type="caution" title="La commande expire">
+Le jeton contenu dans la commande n'est valable que %install.tokenHours% heures. Si vous voyez `enrollment failed` et que le journal indique que le jeton a expiré, rechargez le tableau de bord et copiez une nouvelle commande.
 </Aside>
 
-**Vous préférez ne pas coller de commande ?** Sous Windows, cliquez sur **Télécharger l'installateur** dans l'onglet **Windows** et ouvrez le fichier enregistré. Il exécute la même commande avec votre jeton, et il est donc lui aussi valable 15 minutes. Windows peut vous demander une confirmation avant, car le fichier vient d'Internet. Sous Linux et macOS, utilisez la commande.
+**Vous préférez ne pas coller de commande ?** Sous Windows, cliquez sur **Télécharger l'installateur** dans l'onglet **Windows** et ouvrez le fichier enregistré. Il exécute la même commande avec votre jeton, et il est donc lui aussi valable %install.tokenHours% heures. Windows peut vous demander une confirmation avant, car le fichier vient d'Internet. Sous Linux et macOS, utilisez la commande.
 
 Si quelque chose ne fonctionne pas, [contactez le support](https://gpuflow.app/fr/support) et nous vous aiderons à vous connecter.
 
@@ -84,6 +84,8 @@ Si quelque chose ne fonctionne pas, [contactez le support](https://gpuflow.app/f
    ```
    Enrolled. gpuflow-agent is running.
    ```
+
+   La première fois, l'installateur met en place Ollama avant que cette ligne s'affiche. C'est un gros téléchargement, cela peut donc prendre un moment.
 
    À partir de ce moment, votre ordinateur est en ligne. L'installateur télécharge ensuite un modèle d'IA, ce qui peut prendre quelques minutes la première fois.
 
@@ -101,13 +103,13 @@ Vous ne savez pas quoi écrire ni quel prix demander ? Consultez [Rédiger une b
 
 ## 4. Vérifier que l'annonce est active
 
-Ouvrez **Mes GPU**. Votre annonce affiche la machine avec un point vert. Elle apparaît maintenant sur la place de marché, et les locataires peuvent la louer.
+Ouvrez **Mes GPU**. Votre annonce affiche la machine avec un point vert. Elle apparaît maintenant sur la place de marché, et les locataires peuvent la louer. Si elle n'y apparaît pas, confirmez votre adresse e-mail. L'annonce est publiée peu après, tant que la machine est en ligne.
 
 <Image src={myGpus} alt="Mes GPU : une annonce avec sa machine en ligne et le bouton Modifier mis en évidence" />
 
 ## Autres façons de procéder
 
-**L'annonce d'abord :** cliquez sur **Lister un GPU**, remplissez le formulaire et laissez **Machine** sur **Aucune, associer plus tard**. Dans **Mes GPU**, cliquez sur **Mettre en ligne** sous l'annonce. Vous obtenez une commande qui associe l'ordinateur à *cette* annonce : il n'y a rien à relier ensuite. Tant que sa machine n'est pas connectée, l'annonce reste un brouillon que vous seul voyez. Elle est publiée automatiquement dès que la machine est en ligne.
+**L'annonce d'abord :** cliquez sur **Lister un GPU**, remplissez le formulaire et laissez **Machine** sur **Aucune, associer plus tard**. Dans **Mes GPU**, cliquez sur **Mettre en ligne** sous l'annonce. Vous obtenez une commande qui associe l'ordinateur à *cette* annonce : il n'y a rien à relier ensuite. Tant que sa machine n'est pas connectée, l'annonce reste un brouillon que vous seul voyez. Elle est publiée automatiquement dès que la machine est en ligne. Si votre adresse e-mail n'est pas encore confirmée, l'annonce attend aussi cette confirmation.
 
 **Un ordinateur affiche Hors ligne :** chaque ordinateur hors ligne dans **Mes machines** a sa propre commande, directement sur sa carte. Lancez-la sur cet ordinateur. Elle réinstalle l'agent et rétablit **la même machine** : son annonce redevient active et aucun doublon n'est créé. Lancer deux fois une commande du tableau de bord sur le même ordinateur ne pose jamais de problème.
 

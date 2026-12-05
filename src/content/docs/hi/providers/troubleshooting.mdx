@@ -6,7 +6,7 @@ sidebar:
   order: 6
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## सबसे पहले, एजेंट देखें
 
@@ -19,6 +19,27 @@ journalctl -u gpuflow-agent -n 50   # the last 50 lines of its log
 
 ज़्यादातर जवाब इन्हीं 50 लाइनों में होते हैं।
 
+macOS और Windows पर इनकी जगह ये कमांड इस्तेमाल करें:
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+```bash
+launchctl print gui/$(id -u)/app.gpuflow.agent | grep state
+tail -n 50 ~/Library/Application\ Support/GPUFlow/agent.log
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Get-Process gpuflow-agent
+Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50
+```
+
+</TabItem>
+</Tabs>
+
 ## मेरी मशीन ऑफलाइन दिखती है
 
 1. **क्या कंप्यूटर चालू है और इंटरनेट से जुड़ा है?** एजेंट को पोर्ट 443 (सामान्य HTTPS) पर `gpuflow.app` और `ws.gpuflow.app` तक पहुँचना होता है।
@@ -28,6 +49,8 @@ journalctl -u gpuflow-agent -n 50   # the last 50 lines of its log
    sudo systemctl start gpuflow-agent
    ```
 
+   macOS और Windows पर एजेंट तब तक चलता है जब तक आप साइन इन हैं। अगर वह रुक गया है, तो साइन आउट करके फिर साइन इन करें, या चरण 3 पर जाएँ।
+
 3. **अब भी ऑफ़लाइन?** **मेरी मशीनें** खोलें, उस मशीन के कार्ड पर दी गई कमांड कॉपी करें और उसे फिर से चलाएँ। यह एजेंट को फिर से इंस्टॉल करती है और मशीन वही रखती है, इसलिए उसकी लिस्टिंग अपने-आप वापस आ जाती है।
 
 एजेंट के जुड़ने के लगभग एक मिनट के अंदर ऑफ़लाइन रही मशीन ऑनलाइन दिखने लगती है।
@@ -36,7 +59,7 @@ journalctl -u gpuflow-agent -n 50   # the last 50 lines of its log
 
 | आपको दिखता है | क्या करें |
 | --- | --- |
-| `enrollment failed` और लॉग में लिखा है कि टोकन की अवधि खत्म हो गई | कमांड 15 मिनट तक मान्य रहती है। डैशबोर्ड रीलोड करें, नई कमांड कॉपी करें और उसे चलाएँ। |
+| `enrollment failed` और लॉग में लिखा है कि टोकन की अवधि खत्म हो गई | कमांड %install.tokenHours% घंटे तक मान्य रहती है। डैशबोर्ड रीलोड करें, नई कमांड कॉपी करें और उसे चलाएँ। |
 | `this installer targets systemd Linux; systemctl not found` | Linux पर इंस्टॉलर को systemd चाहिए। Windows और macOS की अपनी कमांड है: डैशबोर्ड में कमांड के ऊपर अपना सिस्टम चुनें। |
 | `unsupported CPU architecture` | सिर्फ़ 64-bit PC (x86_64) और 64-bit ARM (arm64) सपोर्ट होते हैं। |
 | `no enrollment token` | डैशबोर्ड से पूरी कमांड कॉपी करें, `--token` और उसके बाद का सब कुछ मिलाकर। |
@@ -60,6 +83,29 @@ sudo rm -f /usr/local/bin/gpuflow-agent /etc/systemd/system/gpuflow-agent.servic
 sudo rm -rf /etc/gpuflow /var/lib/gpuflow /var/lib/private/gpuflow
 sudo systemctl daemon-reload
 ```
+
+macOS और Windows पर इनकी जगह ये कमांड इस्तेमाल करें:
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+```bash
+launchctl bootout gui/$(id -u)/app.gpuflow.agent
+rm ~/Library/LaunchAgents/app.gpuflow.agent.plist
+rm -r ~/Library/Application\ Support/GPUFlow
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Stop-Process -Name gpuflow-agent
+Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' GPUFlowAgent
+Remove-Item -Recurse "$env:LOCALAPPDATA\GPUFlow"
+```
+
+</TabItem>
+</Tabs>
 
 Ollama इंस्टॉल ही रहता है। अगर आपको वह नहीं चाहिए, तो उसे अलग से हटाएँ। फिर **मेरी मशीनें** पर कूड़ेदान वाले बटन से मशीन हटा दें।
 

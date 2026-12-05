@@ -6,7 +6,7 @@ sidebar:
   order: 6
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## Сначала проверьте агент
 
@@ -19,6 +19,27 @@ journalctl -u gpuflow-agent -n 50   # the last 50 lines of its log
 
 Чаще всего ответ есть в этих 50 строках.
 
+В macOS и Windows используйте вместо них эти команды:
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+```bash
+launchctl print gui/$(id -u)/app.gpuflow.agent | grep state
+tail -n 50 ~/Library/Application\ Support/GPUFlow/agent.log
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Get-Process gpuflow-agent
+Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50
+```
+
+</TabItem>
+</Tabs>
+
 ## Моя машина в статусе «Оффлайн»
 
 1. **Компьютер включён и подключён к интернету?** Агенту нужен доступ к `gpuflow.app` и `ws.gpuflow.app` через порт 443 (обычный HTTPS).
@@ -28,6 +49,8 @@ journalctl -u gpuflow-agent -n 50   # the last 50 lines of its log
    sudo systemctl start gpuflow-agent
    ```
 
+   В macOS и Windows агент работает, пока вы вошли в систему. Если он остановился, выйдите из системы и войдите снова или переходите к шагу 3.
+
 3. **Всё ещё не в сети?** Откройте **Мои машины**, скопируйте команду с карточки этой машины и выполните её снова. Она переустановит агент и сохранит ту же машину, поэтому её объявление вернётся само.
 
 Машина, которая была не в сети, появляется в статусе «Онлайн» примерно через минуту после подключения агента.
@@ -36,7 +59,7 @@ journalctl -u gpuflow-agent -n 50   # the last 50 lines of its log
 
 | Что вы видите | Что делать |
 | --- | --- |
-| `enrollment failed`, а в логе написано, что срок токена истёк | Команда действует 15 минут. Обновите панель управления, скопируйте новую команду и выполните её. |
+| `enrollment failed`, а в логе написано, что срок токена истёк | Команда действует %install.tokenHours% ч. Обновите панель управления, скопируйте новую команду и выполните её. |
 | `this installer targets systemd Linux; systemctl not found` | В Linux установщику нужен systemd. Для Windows и macOS есть своя команда: выберите систему над командой в панели. |
 | `unsupported CPU architecture` | Поддерживаются только 64-битные ПК (x86_64) и 64-битный ARM (arm64). |
 | `no enrollment token` | Скопируйте команду из панели управления целиком, включая `--token` и всё, что после него. |
@@ -60,6 +83,29 @@ sudo rm -f /usr/local/bin/gpuflow-agent /etc/systemd/system/gpuflow-agent.servic
 sudo rm -rf /etc/gpuflow /var/lib/gpuflow /var/lib/private/gpuflow
 sudo systemctl daemon-reload
 ```
+
+В macOS и Windows используйте вместо них эти команды:
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+```bash
+launchctl bootout gui/$(id -u)/app.gpuflow.agent
+rm ~/Library/LaunchAgents/app.gpuflow.agent.plist
+rm -r ~/Library/Application\ Support/GPUFlow
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Stop-Process -Name gpuflow-agent
+Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' GPUFlowAgent
+Remove-Item -Recurse "$env:LOCALAPPDATA\GPUFlow"
+```
+
+</TabItem>
+</Tabs>
 
 Ollama останется установленной. Если она вам не нужна, удалите её отдельно. Затем удалите машину на странице **Мои машины** кнопкой с корзиной.
 

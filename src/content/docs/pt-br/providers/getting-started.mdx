@@ -20,7 +20,7 @@ Você executa **um comando** no computador que tem a GPU. Ele instala tudo, cone
 - **Windows:** Windows 10 (22H2) ou 11, 64 bits, com uma placa NVIDIA e driver atualizado. Não é preciso ser administrador.
 - **macOS:** macOS 14 (Sonoma) ou mais recente em um Mac com Apple Silicon. O instalador também roda em um Mac Intel, mas lá os modelos usam a CPU, o que é lento demais para alugar.
 - Uma GPU. **NVIDIA é o caminho testado.** No Linux, placas AMD funcionam pelo suporte a ROCm do Ollama, mas o painel ainda não mostra detalhes de GPUs AMD. No Windows, por enquanto só placas NVIDIA são reconhecidas.
-- Uma conta no GPUFlow. [Crie uma aqui](https://gpuflow.app/pt-BR/join). Confirme também seu endereço de e-mail. Você precisa dele para receber.
+- Uma conta no GPUFlow. [Crie uma aqui](https://gpuflow.app/pt-BR/join). Confirme também seu endereço de e-mail: seu anúncio só é publicado depois da confirmação, e você precisa dele para receber.
 
 <Aside>
 No Windows e no macOS, sua GPU fica online enquanto você estiver com a sessão iniciada no computador, porque é assim que o Ollama funciona nesses sistemas. No Linux, tudo roda como serviço desde a inicialização.
@@ -65,11 +65,11 @@ $env:GPUFLOW_ENROLLMENT_TOKEN='eyJhbGciOi...'; irm https://gpuflow.app/downloads
 </TabItem>
 </Tabs>
 
-<Aside type="caution" title="Use em até 15 minutos">
-O token no comando vale só por 15 minutos. Se aparecer `enrollment failed` e o log disser que o token expirou, recarregue o painel e copie um comando novo.
+<Aside type="caution" title="O comando expira">
+O token no comando vale só por %install.tokenHours% horas. Se aparecer `enrollment failed` e o log disser que o token expirou, recarregue o painel e copie um comando novo.
 </Aside>
 
-**Prefere não colar um comando?** No Windows, clique em **Baixar instalador** na aba **Windows** e abra o arquivo salvo. Ele executa o mesmo comando com o seu token dentro, então também vale por 15 minutos. O Windows pode pedir uma confirmação antes, porque o arquivo vem da internet. No Linux e no macOS, use o comando.
+**Prefere não colar um comando?** No Windows, clique em **Baixar instalador** na aba **Windows** e abra o arquivo salvo. Ele executa o mesmo comando com o seu token dentro, então também vale por %install.tokenHours% horas. O Windows pode pedir uma confirmação antes, porque o arquivo vem da internet. No Linux e no macOS, use o comando.
 
 Se algo não funcionar, [fale com o suporte](https://gpuflow.app/pt-BR/support) e ajudamos você a se conectar.
 
@@ -84,6 +84,8 @@ Se algo não funcionar, [fale com o suporte](https://gpuflow.app/pt-BR/support) 
    ```
    Enrolled. gpuflow-agent is running.
    ```
+
+   Na primeira vez, o instalador configura o Ollama antes de esta linha aparecer. É um download grande, então pode demorar um pouco.
 
    A partir deste momento, seu computador está online. Em seguida, o instalador baixa um modelo de IA, o que pode levar alguns minutos na primeira vez.
 
@@ -101,13 +103,13 @@ Não sabe o que escrever ou quanto cobrar? Veja [escreva um bom anúncio](/pt-br
 
 ## 4. Confira se está no ar
 
-Abra **Minhas GPUs**. Seu anúncio mostra a máquina com um ponto verde. Agora ele aparece no marketplace, e os locatários podem alugá-lo.
+Abra **Minhas GPUs**. Seu anúncio mostra a máquina com um ponto verde. Agora ele aparece no marketplace, e os locatários podem alugá-lo. Se ele não aparecer lá, confirme seu endereço de e-mail. O anúncio é publicado logo depois, desde que a máquina esteja online.
 
 <Image src={myGpus} alt="Minhas GPUs: um anúncio com a máquina online e o botão Editar em destaque" />
 
 ## Outras formas de fazer
 
-**Anúncio primeiro:** clique em **Listar uma GPU**, preencha o formulário e deixe **Máquina** em **Nenhuma, vincular depois**. Em **Minhas GPUs**, clique em **Ficar Online** embaixo do anúncio. Isso dá a você um comando que vincula o computador a *esse* anúncio. Assim, não há nada para vincular depois. Até a máquina se conectar, o anúncio é um rascunho que só você vê. Ele é publicado sozinho assim que a máquina fica online.
+**Anúncio primeiro:** clique em **Listar uma GPU**, preencha o formulário e deixe **Máquina** em **Nenhuma, vincular depois**. Em **Minhas GPUs**, clique em **Ficar Online** embaixo do anúncio. Isso dá a você um comando que vincula o computador a *esse* anúncio. Assim, não há nada para vincular depois. Até a máquina se conectar, o anúncio é um rascunho que só você vê. Ele é publicado sozinho assim que a máquina fica online. Se o seu endereço de e-mail ainda não foi confirmado, o anúncio também espera por isso.
 
 **Um computador aparece como Offline:** cada computador offline em **Minhas máquinas** tem o seu próprio comando no card. Execute esse comando nesse computador. Ele reinstala o agente e traz de volta **a mesma máquina**. Assim, o anúncio dela volta a ficar ativo e nenhuma cópia é criada. Executar um comando do painel duas vezes no mesmo computador é sempre seguro.
 

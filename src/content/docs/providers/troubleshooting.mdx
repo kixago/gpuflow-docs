@@ -6,7 +6,7 @@ sidebar:
   order: 6
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## First, look at the agent
 
@@ -19,6 +19,27 @@ journalctl -u gpuflow-agent -n 50   # the last 50 lines of its log
 
 Most answers are in those 50 lines.
 
+On macOS and Windows, use these instead:
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+```bash
+launchctl print gui/$(id -u)/app.gpuflow.agent | grep state
+tail -n 50 ~/Library/Application\ Support/GPUFlow/agent.log
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Get-Process gpuflow-agent
+Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50
+```
+
+</TabItem>
+</Tabs>
+
 ## My machine shows Offline
 
 1. **Is the computer on and connected to the internet?** The agent needs to reach `gpuflow.app` and `ws.gpuflow.app` on port 443 (normal HTTPS).
@@ -28,6 +49,8 @@ Most answers are in those 50 lines.
    sudo systemctl start gpuflow-agent
    ```
 
+   On macOS and Windows the agent runs while you are signed in. If it has stopped, sign out and in again, or go on to step 3.
+
 3. **Still offline?** Open **My Machines**, copy the command on that machine's card and run it again. It reinstalls the agent and keeps the same machine, so its listing comes back by itself.
 
 A machine that was offline shows as online within about a minute of the agent connecting.
@@ -36,7 +59,7 @@ A machine that was offline shows as online within about a minute of the agent co
 
 | You see | What to do |
 | --- | --- |
-| `enrollment failed` and the log says the token expired | The command is valid for 15 minutes. Reload the dashboard, copy a fresh command and run it. |
+| `enrollment failed` and the log says the token expired | The command is valid for %install.tokenHours% hours. Reload the dashboard, copy a fresh command and run it. |
 | `this installer targets systemd Linux; systemctl not found` | On Linux the installer needs systemd. Windows and macOS have their own command: choose your system above the command on the dashboard. |
 | `unsupported CPU architecture` | Only 64-bit PCs (x86_64) and 64-bit ARM (arm64) are supported. |
 | `no enrollment token` | Copy the whole command from the dashboard, including `--token` and everything after it. |
@@ -60,6 +83,29 @@ sudo rm -f /usr/local/bin/gpuflow-agent /etc/systemd/system/gpuflow-agent.servic
 sudo rm -rf /etc/gpuflow /var/lib/gpuflow /var/lib/private/gpuflow
 sudo systemctl daemon-reload
 ```
+
+On macOS and Windows, use these instead:
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+```bash
+launchctl bootout gui/$(id -u)/app.gpuflow.agent
+rm ~/Library/LaunchAgents/app.gpuflow.agent.plist
+rm -r ~/Library/Application\ Support/GPUFlow
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Stop-Process -Name gpuflow-agent
+Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' GPUFlowAgent
+Remove-Item -Recurse "$env:LOCALAPPDATA\GPUFlow"
+```
+
+</TabItem>
+</Tabs>
 
 Ollama stays installed. Remove it separately if you don't want it. Then remove the machine on **My Machines** with the trash can button.
 

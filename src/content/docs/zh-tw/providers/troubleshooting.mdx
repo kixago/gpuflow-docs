@@ -6,7 +6,7 @@ sidebar:
   order: 6
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## 先檢查代理程式
 
@@ -19,6 +19,27 @@ journalctl -u gpuflow-agent -n 50   # 日誌的最後 50 行
 
 大多數問題的答案都在這 50 行裡。
 
+在 macOS 和 Windows 上，請改用以下指令：
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+```bash
+launchctl print gui/$(id -u)/app.gpuflow.agent | grep state
+tail -n 50 ~/Library/Application\ Support/GPUFlow/agent.log
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Get-Process gpuflow-agent
+Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50
+```
+
+</TabItem>
+</Tabs>
+
 ## 我的機器顯示離線
 
 1. **電腦有開機並連上網路嗎？** 代理程式需要能連到 `gpuflow.app` 和 `ws.gpuflow.app` 的 443 連接埠（一般的 HTTPS）。
@@ -28,6 +49,8 @@ journalctl -u gpuflow-agent -n 50   # 日誌的最後 50 行
    sudo systemctl start gpuflow-agent
    ```
 
+   在 macOS 和 Windows 上，代理程式在您登入期間執行。如果它已停止，請登出後重新登入，或繼續第 3 步。
+
 3. **還是離線？** 打開 **我的機器**，複製那台機器卡片上的指令，再執行一次。它會重新安裝代理程式，並保留同一台機器，所以它的上架資訊會自動恢復。
 
 代理程式連線後，原本離線的機器大約一分鐘內就會顯示為在線。
@@ -36,7 +59,7 @@ journalctl -u gpuflow-agent -n 50   # 日誌的最後 50 行
 
 | 您看到的訊息 | 怎麼處理 |
 | --- | --- |
-| `enrollment failed`，而且日誌顯示權杖已過期 | 指令的有效時間是 15 分鐘。請重新載入儀表板，複製新的指令再執行。 |
+| `enrollment failed`，而且日誌顯示權杖已過期 | 指令的有效時間是 %install.tokenHours% 小時。請重新載入儀表板，複製新的指令再執行。 |
 | `this installer targets systemd Linux; systemctl not found` | 在 Linux 上，安裝程式需要 systemd。Windows 和 macOS 有各自的指令：請在控制台的指令上方選擇您的系統。 |
 | `unsupported CPU architecture` | 只支援 64 位元 PC（x86_64）和 64 位元 ARM（arm64）。 |
 | `no enrollment token` | 從儀表板複製完整的指令，包括 `--token` 和它後面的所有內容。 |
@@ -60,6 +83,29 @@ sudo rm -f /usr/local/bin/gpuflow-agent /etc/systemd/system/gpuflow-agent.servic
 sudo rm -rf /etc/gpuflow /var/lib/gpuflow /var/lib/private/gpuflow
 sudo systemctl daemon-reload
 ```
+
+在 macOS 和 Windows 上，請改用以下指令：
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+```bash
+launchctl bootout gui/$(id -u)/app.gpuflow.agent
+rm ~/Library/LaunchAgents/app.gpuflow.agent.plist
+rm -r ~/Library/Application\ Support/GPUFlow
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Stop-Process -Name gpuflow-agent
+Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' GPUFlowAgent
+Remove-Item -Recurse "$env:LOCALAPPDATA\GPUFlow"
+```
+
+</TabItem>
+</Tabs>
 
 Ollama 會保留在電腦上。如果不需要，請另外移除。接著在 **我的機器** 用垃圾桶按鈕移除這台機器。
 

@@ -6,7 +6,7 @@ sidebar:
   order: 6
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## קודם כול, בדקו את הסוכן
 
@@ -19,6 +19,27 @@ journalctl -u gpuflow-agent -n 50   # the last 50 lines of its log
 
 רוב התשובות נמצאות ב-50 השורות האלה.
 
+ב-macOS וב-Windows השתמשו בפקודות האלה במקום:
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+```bash
+launchctl print gui/$(id -u)/app.gpuflow.agent | grep state
+tail -n 50 ~/Library/Application\ Support/GPUFlow/agent.log
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Get-Process gpuflow-agent
+Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50
+```
+
+</TabItem>
+</Tabs>
+
 ## המכונה שלי מופיעה כלא מקוונת
 
 1. **המחשב דלוק ומחובר לאינטרנט?** הסוכן צריך להגיע אל `gpuflow.app` ואל `ws.gpuflow.app` בפורט 443 (HTTPS רגיל).
@@ -28,6 +49,8 @@ journalctl -u gpuflow-agent -n 50   # the last 50 lines of its log
    sudo systemctl start gpuflow-agent
    ```
 
+   ב-macOS וב-Windows הסוכן פועל כל עוד אתם מחוברים למחשב. אם הוא נעצר, התנתקו והתחברו מחדש, או המשיכו לשלב 3.
+
 3. **עדיין מנותקת?** פתחו את **המכונות שלי**, העתיקו את הפקודה מהכרטיס של המכונה הזו והריצו אותה שוב. היא מתקינה מחדש את הסוכן ושומרת על אותה מכונה, כך שהמודעה שלה חוזרת מעצמה.
 
 מכונה שהייתה מנותקת מופיעה כמחוברת בערך דקה אחרי שהסוכן מתחבר.
@@ -36,7 +59,7 @@ journalctl -u gpuflow-agent -n 50   # the last 50 lines of its log
 
 | מה מופיע | מה לעשות |
 | --- | --- |
-| `enrollment failed` והלוג אומר שתוקף הטוקן פג | הפקודה תקפה 15 דקות. רעננו את לוח המחוונים, העתיקו פקודה חדשה והריצו אותה. |
+| `enrollment failed` והלוג אומר שתוקף הטוקן פג | הפקודה תקפה %install.tokenHours% שעות. רעננו את לוח המחוונים, העתיקו פקודה חדשה והריצו אותה. |
 | `this installer targets systemd Linux; systemctl not found` | ב-Linux המתקין צריך systemd. ל-Windows ול-macOS יש פקודה משלהם: בחרו את המערכת מעל הפקודה בלוח המחוונים. |
 | `unsupported CPU architecture` | נתמכים רק מחשבי 64 ביט (x86_64) ו-ARM 64 ביט (arm64). |
 | `no enrollment token` | העתיקו את כל הפקודה מלוח המחוונים, כולל `--token` וכל מה שאחריו. |
@@ -60,6 +83,29 @@ sudo rm -f /usr/local/bin/gpuflow-agent /etc/systemd/system/gpuflow-agent.servic
 sudo rm -rf /etc/gpuflow /var/lib/gpuflow /var/lib/private/gpuflow
 sudo systemctl daemon-reload
 ```
+
+ב-macOS וב-Windows השתמשו בפקודות האלה במקום:
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+```bash
+launchctl bootout gui/$(id -u)/app.gpuflow.agent
+rm ~/Library/LaunchAgents/app.gpuflow.agent.plist
+rm -r ~/Library/Application\ Support/GPUFlow
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Stop-Process -Name gpuflow-agent
+Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' GPUFlowAgent
+Remove-Item -Recurse "$env:LOCALAPPDATA\GPUFlow"
+```
+
+</TabItem>
+</Tabs>
 
 Ollama נשאר מותקן. אם אתם לא צריכים אותו, הסירו אותו בנפרד. אחר כך הסירו את המכונה בדף **המכונות שלי** עם כפתור הפח.
 

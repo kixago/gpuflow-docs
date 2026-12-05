@@ -6,7 +6,7 @@ sidebar:
   order: 6
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## 먼저 에이전트를 확인하세요
 
@@ -19,6 +19,27 @@ journalctl -u gpuflow-agent -n 50   # 로그의 마지막 50줄
 
 대부분의 답은 그 50줄 안에 있습니다.
 
+macOS와 Windows에서는 대신 다음 명령어를 사용하세요.
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+```bash
+launchctl print gui/$(id -u)/app.gpuflow.agent | grep state
+tail -n 50 ~/Library/Application\ Support/GPUFlow/agent.log
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Get-Process gpuflow-agent
+Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50
+```
+
+</TabItem>
+</Tabs>
+
 ## 머신이 오프라인으로 표시됩니다
 
 1. **컴퓨터가 켜져 있고 인터넷에 연결되어 있나요?** 에이전트는 443번 포트(일반 HTTPS)로 `gpuflow.app`과 `ws.gpuflow.app`에 접속할 수 있어야 합니다.
@@ -28,6 +49,8 @@ journalctl -u gpuflow-agent -n 50   # 로그의 마지막 50줄
    sudo systemctl start gpuflow-agent
    ```
 
+   macOS와 Windows에서는 로그인해 있는 동안 에이전트가 실행됩니다. 멈췄다면 로그아웃했다가 다시 로그인하거나 3단계로 넘어가세요.
+
 3. **그래도 오프라인인가요?** **내 머신**을 열고 그 머신 카드에 있는 명령어를 복사해 다시 실행하세요. 에이전트를 다시 설치하면서 같은 머신을 유지하므로, 리스팅도 저절로 돌아옵니다.
 
 오프라인이던 머신은 에이전트가 연결되고 1분 정도 안에 온라인으로 표시됩니다.
@@ -36,7 +59,7 @@ journalctl -u gpuflow-agent -n 50   # 로그의 마지막 50줄
 
 | 나오는 메시지 | 해결 방법 |
 | --- | --- |
-| `enrollment failed`가 나오고 로그에 토큰이 만료되었다고 나옴 | 명령어는 15분 동안만 유효합니다. 대시보드를 새로고침하고 새 명령어를 복사해 실행하세요. |
+| `enrollment failed`가 나오고 로그에 토큰이 만료되었다고 나옴 | 명령어는 %install.tokenHours%시간 동안만 유효합니다. 대시보드를 새로고침하고 새 명령어를 복사해 실행하세요. |
 | `this installer targets systemd Linux; systemctl not found` | Linux에서는 설치 프로그램에 systemd가 필요합니다. Windows와 macOS에는 전용 명령어가 있습니다. 대시보드에서 명령어 위의 시스템을 고르세요. |
 | `unsupported CPU architecture` | 64비트 PC(x86_64)와 64비트 ARM(arm64)만 지원합니다. |
 | `no enrollment token` | `--token`과 그 뒤의 내용까지 포함해 대시보드의 명령어 전체를 복사하세요. |
@@ -60,6 +83,29 @@ sudo rm -f /usr/local/bin/gpuflow-agent /etc/systemd/system/gpuflow-agent.servic
 sudo rm -rf /etc/gpuflow /var/lib/gpuflow /var/lib/private/gpuflow
 sudo systemctl daemon-reload
 ```
+
+macOS와 Windows에서는 대신 다음 명령어를 사용하세요.
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+```bash
+launchctl bootout gui/$(id -u)/app.gpuflow.agent
+rm ~/Library/LaunchAgents/app.gpuflow.agent.plist
+rm -r ~/Library/Application\ Support/GPUFlow
+```
+
+</TabItem>
+<TabItem label="Windows">
+
+```powershell
+Stop-Process -Name gpuflow-agent
+Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' GPUFlowAgent
+Remove-Item -Recurse "$env:LOCALAPPDATA\GPUFlow"
+```
+
+</TabItem>
+</Tabs>
 
 Ollama는 그대로 설치되어 있습니다. 필요 없다면 따로 제거하세요. 그다음 **내 머신**에서 휴지통 버튼으로 머신을 삭제하세요.
 
