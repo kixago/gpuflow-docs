@@ -1,0 +1,82 @@
+---
+title: "AI アシスタントから GPUFlow を使う"
+description: "GPUFlow の MCP サーバーを AI アシスタントに接続して、GPU の 1 時間あたりのレンタル相場や、あなたの GPU の収益を調べましょう。サインイン不要です。"
+sidebar:
+  label: "AI アシスタントから使う"
+  order: 7
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+GPUFlow には MCP サーバーがあるので、Claude、ChatGPT、Cursor などのアシスタントが GPU の価格を代わりに調べられます。カードのレンタル相場や、あなたの GPU がここでいくら稼げるかを聞けば、このサイトと同じ数字で答えてくれます。
+
+## サーバーのアドレス
+
+```text
+https://gpuflow.app/mcp
+```
+
+アカウントもサインインも不要です。ツールが読むのは公開されている価格だけです。
+
+## 質問の例
+
+- “RTX 4090 の今の 1 時間あたりのレンタル相場は？”
+- “1 日 12 時間、電気代 1 kWh あたり 0.30 ドルで、私の RTX 3090 は GPUFlow でいくら稼げる？”
+- “価格のわりに VRAM が多い GPU はどれ？”
+
+## 調べられること
+
+- `list_gpu_models`: GPUFlow が把握しているすべての GPU モデル（VRAM、定格電力、価格つき）。
+- `gpu_market_rate`: 他のレンタルサイトでの GPU の 1 時間あたりの相場と、GPUFlow での一般的な価格。
+- `estimate_gpu_earnings`: GPUFlow で GPU を貸し出した場合の収益：レンタル料から手数料と電気代を引いた額。
+
+## アシスタントに追加する
+
+MCP に対応したアシスタントの多くは、上のアドレスだけで接続できます。設定でコネクタや MCP サーバーを探してください。開発ツールの場合：
+
+<Tabs syncKey="mcp-client">
+<TabItem label="Claude Code">
+
+Claude Code（ターミナルで）：
+
+```bash
+claude mcp add --transport http gpuflow https://gpuflow.app/mcp
+```
+
+</TabItem>
+<TabItem label="Cursor">
+
+Cursor（~/.cursor/mcp.json に）：
+
+```json
+{
+  "mcpServers": {
+    "gpuflow": {
+      "url": "https://gpuflow.app/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="VS Code">
+
+VS Code（.vscode/mcp.json に）：
+
+```json
+{
+  "servers": {
+    "gpuflow": {
+      "type": "http",
+      "url": "https://gpuflow.app/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+各リクエストでは、使われたツールとアシスタントの名前が記録されます。IP アドレスは、リクエストを 1 分あたり 120 件に制限するためだけに 1 分間保持されます。
+
+[あなたの GPU がいくら稼げるか見る](https://gpuflow.app/ja/rent-out-your-gpu?utm_source=docs&utm_medium=ai-assistants) · [AI アシスタントから GPUFlow を使う](https://gpuflow.app/ja/ai)

@@ -1,0 +1,82 @@
+---
+title: "GPUFlow aus Ihrem KI-Assistenten nutzen"
+description: "Verbinden Sie den MCP-Server von GPUFlow mit Ihrem KI-Assistenten, um GPU-Mietpreise pro Stunde und mögliche Einnahmen Ihrer GPU nachzuschlagen. Keine Anmeldung nötig."
+sidebar:
+  label: "Aus Ihrem KI-Assistenten nutzen"
+  order: 7
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+GPUFlow hat einen MCP-Server, sodass Assistenten wie Claude, ChatGPT und Cursor GPU-Preise für Sie nachschlagen können. Fragen Sie, was eine Karte zur Miete kostet oder was Ihre eigene GPU hier verdienen könnte – der Assistent antwortet mit denselben Zahlen wie diese Website.
+
+## Serveradresse
+
+```text
+https://gpuflow.app/mcp
+```
+
+Kein Konto und keine Anmeldung nötig. Die Tools lesen nur öffentliche Preise.
+
+## Was Sie fragen können
+
+- “Was kostet eine RTX 4090 gerade pro Stunde zur Miete?”
+- “Was würde meine RTX 3090 bei GPUFlow mit 12 Stunden am Tag verdienen, bei Strom zu 0,30 $ pro kWh?”
+- “Welche GPUs bieten am meisten VRAM fürs Geld?”
+
+## Was er nachschlagen kann
+
+- `list_gpu_models`: Alle GPU-Modelle, die GPUFlow kennt, mit VRAM, Nennleistung und Preisen.
+- `gpu_market_rate`: Was eine GPU bei anderen Vermietungsseiten pro Stunde kostet, und ihr typischer Preis bei GPUFlow.
+- `estimate_gpu_earnings`: Was die Vermietung einer GPU bei GPUFlow einbringen würde: die Miete, abzüglich Gebühr und Strom.
+
+## Zu Ihrem Assistenten hinzufügen
+
+Den meisten Assistenten mit MCP-Unterstützung genügt die Adresse oben: Suchen Sie in den Einstellungen nach Connectors oder MCP-Servern. Für Programmierwerkzeuge:
+
+<Tabs syncKey="mcp-client">
+<TabItem label="Claude Code">
+
+Claude Code, im Terminal:
+
+```bash
+claude mcp add --transport http gpuflow https://gpuflow.app/mcp
+```
+
+</TabItem>
+<TabItem label="Cursor">
+
+Cursor, in ~/.cursor/mcp.json:
+
+```json
+{
+  "mcpServers": {
+    "gpuflow": {
+      "url": "https://gpuflow.app/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="VS Code">
+
+VS Code, in .vscode/mcp.json:
+
+```json
+{
+  "servers": {
+    "gpuflow": {
+      "type": "http",
+      "url": "https://gpuflow.app/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+Jede Anfrage protokolliert, welches Tool genutzt wurde, und den Namen des Assistenten. Ihre IP-Adresse wird eine Minute lang aufbewahrt, nur um Anfragen auf 120 pro Minute zu begrenzen.
+
+[Sehen, was Ihre GPU verdienen könnte](https://gpuflow.app/de/rent-out-your-gpu?utm_source=docs&utm_medium=ai-assistants) · [GPUFlow aus Ihrem KI-Assistenten nutzen](https://gpuflow.app/de/ai)

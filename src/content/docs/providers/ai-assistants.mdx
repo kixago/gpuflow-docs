@@ -1,0 +1,82 @@
+---
+title: "Use GPUFlow from your AI assistant"
+description: "Connect GPUFlow's MCP server to your AI assistant to look up what GPUs rent for per hour and what yours could earn. No sign-in needed."
+sidebar:
+  label: "Use it from your AI assistant"
+  order: 7
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+GPUFlow has an MCP server, so assistants like Claude, ChatGPT and Cursor can look up GPU prices for you. Ask what a card rents for, or what your own GPU could earn here, and the assistant answers from the same numbers as this site.
+
+## Server address
+
+```text
+https://gpuflow.app/mcp
+```
+
+No account or sign-in needed. The tools only read public prices.
+
+## Things to ask
+
+- “What does an RTX 4090 rent for per hour right now?”
+- “What would my RTX 3090 earn on GPUFlow at 12 hours a day, with electricity at $0.30 per kWh?”
+- “Which GPUs give the most VRAM for the money?”
+
+## What it can look up
+
+- `list_gpu_models`: Every GPU model GPUFlow knows, with VRAM, rated power and prices.
+- `gpu_market_rate`: What a GPU rents for per hour on other rental sites, and its typical price on GPUFlow.
+- `estimate_gpu_earnings`: What renting out a GPU on GPUFlow would earn: the rental, less the fee, less electricity.
+
+## Add it to your assistant
+
+Most assistants that support MCP need only the address above: look for connectors or MCP servers in the assistant's settings. For coding tools:
+
+<Tabs syncKey="mcp-client">
+<TabItem label="Claude Code">
+
+Claude Code, in a terminal:
+
+```bash
+claude mcp add --transport http gpuflow https://gpuflow.app/mcp
+```
+
+</TabItem>
+<TabItem label="Cursor">
+
+Cursor, in ~/.cursor/mcp.json:
+
+```json
+{
+  "mcpServers": {
+    "gpuflow": {
+      "url": "https://gpuflow.app/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="VS Code">
+
+VS Code, in .vscode/mcp.json:
+
+```json
+{
+  "servers": {
+    "gpuflow": {
+      "type": "http",
+      "url": "https://gpuflow.app/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+Each request logs which tool was used and the assistant's name. Your IP address is kept for one minute, only to limit requests to 120 a minute.
+
+[See what your GPU could earn](https://gpuflow.app/en/rent-out-your-gpu?utm_source=docs&utm_medium=ai-assistants) · [Use GPUFlow from your AI assistant](https://gpuflow.app/en/ai)

@@ -1,0 +1,82 @@
+---
+title: "在 AI 助理中使用 GPUFlow"
+description: "將 GPUFlow 的 MCP 伺服器連接到你的 AI 助理，查詢 GPU 每小時租金以及你的 GPU 能賺多少。不需要登入。"
+sidebar:
+  label: "在 AI 助理中使用"
+  order: 7
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+GPUFlow 提供 MCP 伺服器，Claude、ChatGPT、Cursor 等助理可以替你查詢 GPU 價格。問問某張顯示卡的租金是多少，或是你自己的 GPU 在這裡能賺多少，助理會用與本站相同的數據回答。
+
+## 伺服器位址
+
+```text
+https://gpuflow.app/mcp
+```
+
+不需要帳戶或登入。這些工具只讀取公開價格。
+
+## 可以這樣問
+
+- “RTX 4090 現在每小時租金是多少？”
+- “每天 12 小時、電價每度 0.30 美元，我的 RTX 3090 在 GPUFlow 上能賺多少？”
+- “哪些 GPU 的顯示記憶體 CP 值最高？”
+
+## 它能查詢什麼
+
+- `list_gpu_models`: GPUFlow 收錄的所有 GPU 型號，包含顯示記憶體、額定功率和價格。
+- `gpu_market_rate`: 某款 GPU 在其他租賃平台的每小時租金，以及它在 GPUFlow 上的常見價格。
+- `estimate_gpu_earnings`: 在 GPUFlow 出租 GPU 的收益：租金扣除手續費，再扣除電費。
+
+## 加入你的助理
+
+大多數支援 MCP 的助理只需要上面的位址：在設定中尋找連接器或 MCP 伺服器。程式開發工具：
+
+<Tabs syncKey="mcp-client">
+<TabItem label="Claude Code">
+
+Claude Code，在終端機中：
+
+```bash
+claude mcp add --transport http gpuflow https://gpuflow.app/mcp
+```
+
+</TabItem>
+<TabItem label="Cursor">
+
+Cursor，在 ~/.cursor/mcp.json 中：
+
+```json
+{
+  "mcpServers": {
+    "gpuflow": {
+      "url": "https://gpuflow.app/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="VS Code">
+
+VS Code，在 .vscode/mcp.json 中：
+
+```json
+{
+  "servers": {
+    "gpuflow": {
+      "type": "http",
+      "url": "https://gpuflow.app/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+每次請求會記錄使用了哪個工具以及助理名稱。你的 IP 位址只保留一分鐘，僅用於將請求限制為每分鐘 120 次。
+
+[看看你的 GPU 能賺多少](https://gpuflow.app/zh-TW/rent-out-your-gpu?utm_source=docs&utm_medium=ai-assistants) · [在 AI 助理中使用 GPUFlow](https://gpuflow.app/zh-TW/ai)

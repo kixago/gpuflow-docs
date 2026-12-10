@@ -1,0 +1,82 @@
+---
+title: "השתמשו ב-GPUFlow מתוך עוזר ה-AI שלכם"
+description: "חברו את שרת ה-MCP של GPUFlow לעוזר ה-AI שלכם כדי לבדוק כמה עולה לשכור GPU לשעה וכמה שלכם יכול להרוויח. בלי התחברות."
+sidebar:
+  label: "שימוש מתוך עוזר ה-AI שלכם"
+  order: 7
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+ל-GPUFlow יש שרת MCP, כך שעוזרים כמו Claude, ‏ChatGPT ו-Cursor יכולים לבדוק בשבילכם מחירי GPU. שאלו כמה עולה לשכור כרטיס, או כמה ה-GPU שלכם יכול להרוויח כאן, והעוזר יענה לפי אותם נתונים שבאתר הזה.
+
+## כתובת השרת
+
+```text
+https://gpuflow.app/mcp
+```
+
+לא צריך חשבון או התחברות. הכלים קוראים רק מחירים ציבוריים.
+
+## מה אפשר לשאול
+
+- “כמה עולה לשכור RTX 4090 לשעה כרגע?”
+- “כמה ירוויח ה-RTX 3090 שלי ב-GPUFlow ב-12 שעות ביום, כשהחשמל עולה 0.30 $ לקוט״ש?”
+- “אילו כרטיסי GPU נותנים הכי הרבה VRAM בעד הכסף?”
+
+## מה הוא יכול לבדוק
+
+- `list_gpu_models`: כל דגמי ה-GPU ש-GPUFlow מכיר, עם VRAM, הספק נקוב ומחירים.
+- `gpu_market_rate`: כמה עולה לשכור GPU לשעה באתרי השכרה אחרים, והמחיר הרגיל שלו ב-GPUFlow.
+- `estimate_gpu_earnings`: כמה תרוויח השכרת GPU ב-GPUFlow: דמי השכירות, פחות העמלה, פחות החשמל.
+
+## הוסיפו אותו לעוזר שלכם
+
+לרוב העוזרים שתומכים ב-MCP מספיקה הכתובת שלמעלה: חפשו מחברים (connectors) או שרתי MCP בהגדרות. לכלי פיתוח:
+
+<Tabs syncKey="mcp-client">
+<TabItem label="Claude Code">
+
+Claude Code, בטרמינל:
+
+```bash
+claude mcp add --transport http gpuflow https://gpuflow.app/mcp
+```
+
+</TabItem>
+<TabItem label="Cursor">
+
+Cursor, בקובץ ‎~/.cursor/mcp.json:
+
+```json
+{
+  "mcpServers": {
+    "gpuflow": {
+      "url": "https://gpuflow.app/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="VS Code">
+
+VS Code, בקובץ ‎.vscode/mcp.json:
+
+```json
+{
+  "servers": {
+    "gpuflow": {
+      "type": "http",
+      "url": "https://gpuflow.app/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+כל בקשה מתעדת באיזה כלי השתמשו ואת שם העוזר. כתובת ה-IP שלכם נשמרת לדקה אחת, רק כדי להגביל את הבקשות ל-120 בדקה.
+
+[ראו כמה ה-GPU שלכם יכול להרוויח](https://gpuflow.app/he/rent-out-your-gpu?utm_source=docs&utm_medium=ai-assistants) · [השתמשו ב-GPUFlow מתוך עוזר ה-AI שלכם](https://gpuflow.app/he/ai)

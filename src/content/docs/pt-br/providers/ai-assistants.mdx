@@ -1,0 +1,82 @@
+---
+title: "Use o GPUFlow pelo seu assistente de IA"
+description: "Conecte o servidor MCP do GPUFlow ao seu assistente de IA para consultar quanto custa alugar GPUs por hora e quanto a sua poderia ganhar. Sem login."
+sidebar:
+  label: "Use pelo seu assistente de IA"
+  order: 7
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+O GPUFlow tem um servidor MCP, então assistentes como Claude, ChatGPT e Cursor podem consultar preços de GPU para você. Pergunte quanto custa alugar uma placa ou quanto a sua própria GPU poderia ganhar aqui, e o assistente responde com os mesmos números deste site.
+
+## Endereço do servidor
+
+```text
+https://gpuflow.app/mcp
+```
+
+Sem conta e sem login. As ferramentas só leem preços públicos.
+
+## O que perguntar
+
+- “Quanto custa alugar uma RTX 4090 por hora agora?”
+- “Quanto minha RTX 3090 ganharia no GPUFlow a 12 horas por dia, com eletricidade a US$ 0,30 por kWh?”
+- “Quais GPUs oferecem mais VRAM pelo preço?”
+
+## O que ele pode consultar
+
+- `list_gpu_models`: Todos os modelos de GPU que o GPUFlow conhece, com VRAM, potência nominal e preços.
+- `gpu_market_rate`: Quanto custa alugar uma GPU por hora em outros sites de aluguel, e o preço típico dela no GPUFlow.
+- `estimate_gpu_earnings`: Quanto alugar uma GPU no GPUFlow renderia: o aluguel, menos a taxa, menos a eletricidade.
+
+## Adicione ao seu assistente
+
+A maioria dos assistentes com suporte a MCP só precisa do endereço acima: procure conectores ou servidores MCP nas configurações. Para ferramentas de programação:
+
+<Tabs syncKey="mcp-client">
+<TabItem label="Claude Code">
+
+Claude Code, no terminal:
+
+```bash
+claude mcp add --transport http gpuflow https://gpuflow.app/mcp
+```
+
+</TabItem>
+<TabItem label="Cursor">
+
+Cursor, em ~/.cursor/mcp.json:
+
+```json
+{
+  "mcpServers": {
+    "gpuflow": {
+      "url": "https://gpuflow.app/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="VS Code">
+
+VS Code, em .vscode/mcp.json:
+
+```json
+{
+  "servers": {
+    "gpuflow": {
+      "type": "http",
+      "url": "https://gpuflow.app/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+Cada solicitação registra qual ferramenta foi usada e o nome do assistente. Seu endereço IP é guardado por um minuto, só para limitar as solicitações a 120 por minuto.
+
+[Veja quanto sua GPU poderia ganhar](https://gpuflow.app/pt-BR/rent-out-your-gpu?utm_source=docs&utm_medium=ai-assistants) · [Use o GPUFlow pelo seu assistente de IA](https://gpuflow.app/pt-BR/ai)

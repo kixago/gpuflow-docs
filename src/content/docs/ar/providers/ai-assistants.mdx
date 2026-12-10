@@ -1,0 +1,82 @@
+---
+title: "استخدم GPUFlow من مساعد الذكاء الاصطناعي"
+description: "اربط خادم MCP من GPUFlow بمساعد الذكاء الاصطناعي لمعرفة أسعار استئجار وحدات GPU في الساعة وما يمكن أن تكسبه وحدتك. دون تسجيل دخول."
+sidebar:
+  label: "الاستخدام من مساعد الذكاء الاصطناعي"
+  order: 7
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+لدى GPUFlow خادم MCP، لذا يمكن لمساعدين مثل Claude وChatGPT وCursor البحث عن أسعار وحدات GPU نيابةً عنك. اسأل كم يكلّف استئجار بطاقة، أو كم يمكن أن تكسب وحدة GPU الخاصة بك هنا، وسيجيبك المساعد من الأرقام نفسها التي يعرضها هذا الموقع.
+
+## عنوان الخادم
+
+```text
+https://gpuflow.app/mcp
+```
+
+لا حاجة إلى حساب أو تسجيل دخول. الأدوات تقرأ الأسعار العامة فقط.
+
+## أسئلة يمكنك طرحها
+
+- “كم يكلّف استئجار RTX 4090 في الساعة الآن؟”
+- “كم ستكسب RTX 3090 الخاصة بي على GPUFlow بمعدل 12 ساعة يوميًا، مع كهرباء بسعر 0.30 دولار للكيلوواط ساعة؟”
+- “أي وحدات GPU تمنح أكبر قدر من VRAM مقابل السعر؟”
+
+## ما الذي يمكنه البحث عنه
+
+- `list_gpu_models`: كل طرازات GPU التي يعرفها GPUFlow، مع VRAM والقدرة الاسمية والأسعار.
+- `gpu_market_rate`: سعر استئجار وحدة GPU في الساعة على مواقع تأجير أخرى، وسعرها المعتاد على GPUFlow.
+- `estimate_gpu_earnings`: ما ستكسبه من تأجير وحدة GPU على GPUFlow: الإيجار، مطروحًا منه الرسوم والكهرباء.
+
+## أضِفه إلى مساعدك
+
+تحتاج معظم المساعدات التي تدعم MCP إلى العنوان أعلاه فقط: ابحث عن الموصلات أو خوادم MCP في إعدادات المساعد. لأدوات البرمجة:
+
+<Tabs syncKey="mcp-client">
+<TabItem label="Claude Code">
+
+Claude Code، في الطرفية:
+
+```bash
+claude mcp add --transport http gpuflow https://gpuflow.app/mcp
+```
+
+</TabItem>
+<TabItem label="Cursor">
+
+Cursor، في ‎~/.cursor/mcp.json:
+
+```json
+{
+  "mcpServers": {
+    "gpuflow": {
+      "url": "https://gpuflow.app/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="VS Code">
+
+VS Code، في ‎.vscode/mcp.json:
+
+```json
+{
+  "servers": {
+    "gpuflow": {
+      "type": "http",
+      "url": "https://gpuflow.app/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+يُسجَّل في كل طلب اسم الأداة المستخدمة واسم المساعد. يُحتفظ بعنوان IP الخاص بك لمدة دقيقة واحدة فقط، لتحديد الطلبات بـ 120 طلبًا في الدقيقة.
+
+[اعرف كم يمكن أن تكسب وحدة GPU الخاصة بك](https://gpuflow.app/ar/rent-out-your-gpu?utm_source=docs&utm_medium=ai-assistants) · [استخدم GPUFlow من مساعد الذكاء الاصطناعي](https://gpuflow.app/ar/ai)

@@ -1,0 +1,82 @@
+---
+title: "अपने AI असिस्टेंट से GPUFlow इस्तेमाल करें"
+description: "GPUFlow का MCP सर्वर अपने AI असिस्टेंट से जोड़ें और देखें कि GPU प्रति घंटा कितने में किराये पर मिलते हैं और आपका कितना कमा सकता है। साइन-इन की ज़रूरत नहीं।"
+sidebar:
+  label: "अपने AI असिस्टेंट से इस्तेमाल करें"
+  order: 7
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+GPUFlow का एक MCP सर्वर है, इसलिए Claude, ChatGPT और Cursor जैसे असिस्टेंट आपके लिए GPU की कीमतें देख सकते हैं। पूछिए कि कोई कार्ड कितने में किराये पर मिलता है, या आपका अपना GPU यहाँ कितना कमा सकता है, और असिस्टेंट इसी साइट के आँकड़ों से जवाब देगा।
+
+## सर्वर का पता
+
+```text
+https://gpuflow.app/mcp
+```
+
+न खाते की ज़रूरत, न साइन-इन की। टूल सिर्फ़ सार्वजनिक कीमतें पढ़ते हैं।
+
+## क्या पूछ सकते हैं
+
+- “अभी RTX 4090 प्रति घंटा कितने में किराये पर मिलता है?”
+- “दिन में 12 घंटे और $0.30 प्रति kWh बिजली पर मेरा RTX 3090 GPUFlow पर कितना कमाएगा?”
+- “किन GPU में पैसे के हिसाब से सबसे ज़्यादा VRAM मिलता है?”
+
+## यह क्या देख सकता है
+
+- `list_gpu_models`: GPUFlow को पता हर GPU मॉडल, VRAM, रेटेड पावर और कीमतों के साथ।
+- `gpu_market_rate`: दूसरी किराया साइटों पर किसी GPU का प्रति घंटा किराया, और GPUFlow पर उसकी आम कीमत।
+- `estimate_gpu_earnings`: GPUFlow पर GPU किराये पर देने से कितनी कमाई होगी: किराया, फ़ीस घटाकर, बिजली घटाकर।
+
+## इसे अपने असिस्टेंट में जोड़ें
+
+MCP सपोर्ट करने वाले ज़्यादातर असिस्टेंट को सिर्फ़ ऊपर वाला पता चाहिए: उसकी सेटिंग्स में connectors या MCP सर्वर देखें। कोडिंग टूल के लिए:
+
+<Tabs syncKey="mcp-client">
+<TabItem label="Claude Code">
+
+Claude Code, टर्मिनल में:
+
+```bash
+claude mcp add --transport http gpuflow https://gpuflow.app/mcp
+```
+
+</TabItem>
+<TabItem label="Cursor">
+
+Cursor, ~/.cursor/mcp.json में:
+
+```json
+{
+  "mcpServers": {
+    "gpuflow": {
+      "url": "https://gpuflow.app/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="VS Code">
+
+VS Code, .vscode/mcp.json में:
+
+```json
+{
+  "servers": {
+    "gpuflow": {
+      "type": "http",
+      "url": "https://gpuflow.app/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+हर अनुरोध में दर्ज होता है कि कौन-सा टूल इस्तेमाल हुआ और असिस्टेंट का नाम। आपका IP पता सिर्फ़ एक मिनट रखा जाता है, ताकि अनुरोध 120 प्रति मिनट तक सीमित रहें।
+
+[देखें आपका GPU कितना कमा सकता है](https://gpuflow.app/hi/rent-out-your-gpu?utm_source=docs&utm_medium=ai-assistants) · [अपने AI असिस्टेंट से GPUFlow इस्तेमाल करें](https://gpuflow.app/hi/ai)

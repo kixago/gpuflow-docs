@@ -1,0 +1,82 @@
+---
+title: "GPUFlow в вашем ИИ-ассистенте"
+description: "Подключите MCP-сервер GPUFlow к своему ИИ-ассистенту, чтобы узнавать почасовые цены аренды GPU и сколько может заработать ваша. Без входа."
+sidebar:
+  label: "Использование из ИИ-ассистента"
+  order: 7
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+У GPUFlow есть MCP-сервер, поэтому ассистенты вроде Claude, ChatGPT и Cursor могут узнавать цены на GPU за вас. Спросите, сколько стоит аренда карты или сколько ваша собственная GPU могла бы зарабатывать здесь, — ассистент ответит по тем же данным, что и этот сайт.
+
+## Адрес сервера
+
+```text
+https://gpuflow.app/mcp
+```
+
+Не нужны ни аккаунт, ни вход. Инструменты читают только публичные цены.
+
+## Что можно спросить
+
+- “Сколько сейчас стоит час аренды RTX 4090?”
+- “Сколько заработает моя RTX 3090 на GPUFlow при 12 часах в день и электричестве по 0,30 $ за кВт·ч?”
+- “Какие GPU дают больше всего VRAM за свои деньги?”
+
+## Что он может узнать
+
+- `list_gpu_models`: Все модели GPU, известные GPUFlow, с объёмом VRAM, номинальной мощностью и ценами.
+- `gpu_market_rate`: Сколько стоит час аренды GPU на других сайтах и её обычная цена на GPUFlow.
+- `estimate_gpu_earnings`: Сколько принесёт сдача GPU в аренду на GPUFlow: аренда за вычетом комиссии и электричества.
+
+## Подключите его к ассистенту
+
+Большинству ассистентов с поддержкой MCP достаточно адреса выше: найдите в настройках коннекторы или MCP-серверы. Для инструментов разработки:
+
+<Tabs syncKey="mcp-client">
+<TabItem label="Claude Code">
+
+Claude Code, в терминале:
+
+```bash
+claude mcp add --transport http gpuflow https://gpuflow.app/mcp
+```
+
+</TabItem>
+<TabItem label="Cursor">
+
+Cursor, в ~/.cursor/mcp.json:
+
+```json
+{
+  "mcpServers": {
+    "gpuflow": {
+      "url": "https://gpuflow.app/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="VS Code">
+
+VS Code, в .vscode/mcp.json:
+
+```json
+{
+  "servers": {
+    "gpuflow": {
+      "type": "http",
+      "url": "https://gpuflow.app/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+В каждом запросе фиксируется, какой инструмент использовался, и имя ассистента. Ваш IP-адрес хранится одну минуту — только чтобы ограничить запросы до 120 в минуту.
+
+[Узнать, сколько заработает ваша GPU](https://gpuflow.app/ru/rent-out-your-gpu?utm_source=docs&utm_medium=ai-assistants) · [GPUFlow в вашем ИИ-ассистенте](https://gpuflow.app/ru/ai)

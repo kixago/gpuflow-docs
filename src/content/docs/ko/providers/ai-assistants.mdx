@@ -1,0 +1,82 @@
+---
+title: "AI 어시스턴트에서 GPUFlow 사용하기"
+description: "GPUFlow의 MCP 서버를 AI 어시스턴트에 연결해 GPU 시간당 대여료와 내 GPU의 예상 수익을 찾아보세요. 로그인이 필요 없습니다."
+sidebar:
+  label: "AI 어시스턴트에서 사용하기"
+  order: 7
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+GPUFlow에는 MCP 서버가 있어서 Claude, ChatGPT, Cursor 같은 어시스턴트가 GPU 가격을 대신 찾아볼 수 있습니다. 카드 대여료가 얼마인지, 내 GPU가 여기서 얼마를 벌 수 있는지 물어보면 이 사이트와 같은 수치로 답해 줍니다.
+
+## 서버 주소
+
+```text
+https://gpuflow.app/mcp
+```
+
+계정이나 로그인이 필요 없습니다. 도구는 공개된 가격만 읽습니다.
+
+## 이렇게 물어보세요
+
+- “지금 RTX 4090 시간당 대여료는 얼마인가요?”
+- “하루 12시간, 전기 요금 kWh당 0.30달러일 때 내 RTX 3090은 GPUFlow에서 얼마를 벌까요?”
+- “가격 대비 VRAM이 가장 많은 GPU는 무엇인가요?”
+
+## 찾아볼 수 있는 것
+
+- `list_gpu_models`: GPUFlow가 아는 모든 GPU 모델(VRAM, 정격 전력, 가격 포함).
+- `gpu_market_rate`: 다른 대여 사이트의 GPU 시간당 대여료와 GPUFlow에서의 일반적인 가격.
+- `estimate_gpu_earnings`: GPUFlow에서 GPU를 대여하면 버는 금액: 대여료에서 수수료와 전기 요금을 뺀 금액.
+
+## 어시스턴트에 추가하기
+
+MCP를 지원하는 대부분의 어시스턴트는 위 주소만 있으면 됩니다. 설정에서 커넥터나 MCP 서버를 찾아보세요. 코딩 도구의 경우:
+
+<Tabs syncKey="mcp-client">
+<TabItem label="Claude Code">
+
+Claude Code(터미널에서):
+
+```bash
+claude mcp add --transport http gpuflow https://gpuflow.app/mcp
+```
+
+</TabItem>
+<TabItem label="Cursor">
+
+Cursor(~/.cursor/mcp.json에):
+
+```json
+{
+  "mcpServers": {
+    "gpuflow": {
+      "url": "https://gpuflow.app/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="VS Code">
+
+VS Code(.vscode/mcp.json에):
+
+```json
+{
+  "servers": {
+    "gpuflow": {
+      "type": "http",
+      "url": "https://gpuflow.app/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+각 요청에는 사용된 도구와 어시스턴트 이름이 기록됩니다. IP 주소는 요청을 분당 120건으로 제한하기 위해서만 1분 동안 보관됩니다.
+
+[내 GPU가 얼마를 벌 수 있는지 보기](https://gpuflow.app/ko/rent-out-your-gpu?utm_source=docs&utm_medium=ai-assistants) · [AI 어시스턴트에서 GPUFlow 사용하기](https://gpuflow.app/ko/ai)
