@@ -7,6 +7,7 @@ sidebar:
 ---
 
 import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+import Tip from '../../../../components/Tip.astro';
 
 ## קודם כול, בדקו את הסוכן
 
@@ -77,9 +78,17 @@ Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50
 
 ## הסרת התקנה
 
+<Tip id="agent.uninstall">
+
+הסרת מכונה ב**המכונות שלי** לא משנה שום דבר במחשב. כדי להסיר ממנו את הסוכן, הריצו בו את הפקודות למערכת שלו.
+
+</Tip>
+
 ```bash
-sudo systemctl disable --now gpuflow-agent
-sudo rm -f /usr/local/bin/gpuflow-agent /etc/systemd/system/gpuflow-agent.service
+systemctl --user stop gpuflow-notify.service
+sudo systemctl disable --now gpuflow-agent.service gpuflow-agent-update.path
+sudo systemctl --global disable gpuflow-notify.service
+sudo rm -f /usr/local/bin/gpuflow-agent /etc/systemd/system/gpuflow-agent.service /etc/systemd/system/gpuflow-agent-update.service /etc/systemd/system/gpuflow-agent-update.path /etc/systemd/user/gpuflow-notify.service
 sudo rm -rf /etc/gpuflow /var/lib/gpuflow /var/lib/private/gpuflow
 sudo systemctl daemon-reload
 ```

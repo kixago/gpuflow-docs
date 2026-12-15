@@ -7,6 +7,7 @@ sidebar:
 ---
 
 import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+import Tip from '../../../../components/Tip.astro';
 
 ## 先看看代理
 
@@ -77,9 +78,17 @@ Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50
 
 ## 卸载
 
+<Tip id="agent.uninstall">
+
+在**我的机器**中移除机器不会改变电脑上的任何东西。要从电脑上卸载代理，请在那台电脑上运行对应系统的命令。
+
+</Tip>
+
 ```bash
-sudo systemctl disable --now gpuflow-agent
-sudo rm -f /usr/local/bin/gpuflow-agent /etc/systemd/system/gpuflow-agent.service
+systemctl --user stop gpuflow-notify.service
+sudo systemctl disable --now gpuflow-agent.service gpuflow-agent-update.path
+sudo systemctl --global disable gpuflow-notify.service
+sudo rm -f /usr/local/bin/gpuflow-agent /etc/systemd/system/gpuflow-agent.service /etc/systemd/system/gpuflow-agent-update.service /etc/systemd/system/gpuflow-agent-update.path /etc/systemd/user/gpuflow-notify.service
 sudo rm -rf /etc/gpuflow /var/lib/gpuflow /var/lib/private/gpuflow
 sudo systemctl daemon-reload
 ```

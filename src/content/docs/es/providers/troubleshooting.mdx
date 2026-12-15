@@ -7,6 +7,7 @@ sidebar:
 ---
 
 import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+import Tip from '../../../../components/Tip.astro';
 
 ## Primero, revisa el agente
 
@@ -77,9 +78,17 @@ Si tu máquina está desconectada durante 10 minutos en medio de un alquiler, el
 
 ## Desinstalar
 
+<Tip id="agent.uninstall">
+
+Quitar una máquina en **Mis máquinas** no cambia nada en el ordenador. Para quitarle el agente, ejecuta allí los comandos de su sistema.
+
+</Tip>
+
 ```bash
-sudo systemctl disable --now gpuflow-agent
-sudo rm -f /usr/local/bin/gpuflow-agent /etc/systemd/system/gpuflow-agent.service
+systemctl --user stop gpuflow-notify.service
+sudo systemctl disable --now gpuflow-agent.service gpuflow-agent-update.path
+sudo systemctl --global disable gpuflow-notify.service
+sudo rm -f /usr/local/bin/gpuflow-agent /etc/systemd/system/gpuflow-agent.service /etc/systemd/system/gpuflow-agent-update.service /etc/systemd/system/gpuflow-agent-update.path /etc/systemd/user/gpuflow-notify.service
 sudo rm -rf /etc/gpuflow /var/lib/gpuflow /var/lib/private/gpuflow
 sudo systemctl daemon-reload
 ```
