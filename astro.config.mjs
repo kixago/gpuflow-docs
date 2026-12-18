@@ -300,8 +300,20 @@ const SIDEBAR_LABELS = {
   },
 };
 
+const MCP_LABELS = {
+  de: "KI-Assistenten (MCP)", es: "Asistentes de IA (MCP)", fr: "Assistants IA (MCP)", ja: "AI アシスタント (MCP)",
+  ko: "AI 어시스턴트 (MCP)", "zh-CN": "AI 助手 (MCP)", "zh-TW": "AI 助理 (MCP)", "pt-BR": "Assistentes de IA (MCP)",
+  ru: "ИИ-ассистенты (MCP)", he: "עוזרי AI (MCP)", ar: "مساعدو الذكاء الاصطناعي (MCP)", hi: "AI असिस्टेंट (MCP)",
+};
+
 // Old addresses that search engines and other sites still link to.
 const REDIRECTS = {
+  ...Object.fromEntries(
+    Object.keys(LOCALES).map((key) => {
+      const prefix = key === "root" ? "" : `/${key}`;
+      return [`${prefix}/providers/ai-assistants`, `${prefix}/mcp/`];
+    }),
+  ),
   "/renters/how-to-rent-gpu": "/renters/getting-started/",
   "/renters/wallet-setup": "/renters/billing/",
   "/renters/access-methods": "/renters/api-quickstart/",
@@ -482,6 +494,7 @@ export default defineConfig({
           ],
           promote: [
             "index",
+            "mcp",
             "renters/getting-started",
             "renters/api-quickstart",
             "providers/getting-started",
@@ -511,6 +524,7 @@ export default defineConfig({
           translations: SIDEBAR_LABELS.account,
           autogenerate: { directory: "account" },
         },
+        { slug: "mcp", label: "AI assistants (MCP)", translations: MCP_LABELS },
       ],
     }),
   ],
