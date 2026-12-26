@@ -23,7 +23,7 @@ Você executa **um comando** no computador que tem a GPU. Ele instala tudo, cone
 - Uma conta no GPUFlow. [Crie uma aqui](https://gpuflow.app/pt-BR/join). Confirme também seu endereço de e-mail: seu anúncio só é publicado depois da confirmação, e você precisa dele para receber.
 
 <Aside>
-No Windows e no macOS, sua GPU fica online enquanto você estiver com a sessão iniciada no computador, porque é assim que o Ollama funciona nesses sistemas. No Linux, tudo roda como serviço desde a inicialização.
+No Windows e no macOS, o instalador pergunta se sua GPU deve continuar online quando ninguém estiver com a sessão iniciada. Se você disser sim, ela também inicia junto com o computador; o Windows ou o macOS pede permissão uma vez. Se disser não, ela só fica online enquanto você estiver com a sessão iniciada. Ele também pode impedir que o computador entre em suspensão enquanto estiver na tomada. No Linux, tudo sempre roda como serviço desde a inicialização.
 </Aside>
 
 ## 1. Copie seu comando de instalação
@@ -138,7 +138,7 @@ $env:GPUFLOW_MODEL='qwen2.5:14b'; irm https://gpuflow.app/downloads/install.ps1 
 Já tem o seu próprio servidor compatível com a OpenAI? Adicione `--engine none --ollama-url http://127.0.0.1:<port>`.
 
 <Aside type="tip">
-Escreva na descrição do anúncio os modelos que você oferece. É ali que os locatários procuram.
+Os locatários veem quais modelos sua máquina roda e podem buscar por eles. Se o nome de um modelo for privado, desative isso ao editar o anúncio.
 </Aside>
 
 ## Como acompanhar
@@ -172,7 +172,7 @@ Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50 -Wait
 
 O primeiro comando mostra se o agente está rodando. O segundo acompanha o log.
 
-O agente se reinicia sozinho depois de uma falha ou de uma reinicialização. Ele só faz conexões **de saída**, para `gpuflow.app` e `ws.gpuflow.app`. Por isso funciona atrás de qualquer roteador doméstico, sem redirecionamento de portas. No Windows, o agente inicia quando você entra na sua conta e não é reiniciado após uma falha; se ele parar, saia e entre de novo ou execute outra vez o comando do painel.
+O agente se reinicia sozinho depois de uma falha ou de uma reinicialização. Ele só faz conexões **de saída**, para `gpuflow.app` e `ws.gpuflow.app`. Por isso funciona atrás de qualquer roteador doméstico, sem redirecionamento de portas. No Windows, o agente inicia quando você entra na sua conta e não é reiniciado após uma falha; se ele parar, saia e entre de novo ou execute outra vez o comando do painel. Se você escolheu mantê-la online sem sessão iniciada, ele inicia com o computador e se reinicia sozinho.
 
 ## Estatísticas ao vivo
 
@@ -183,7 +183,7 @@ Cada card de máquina em **Minhas máquinas** mostra, com atualização a cada 1
 - **GPU:** temperatura, carga, VRAM, consumo de energia, ventoinha, frequências, link PCIe.
 - **Sistema e modelos:** temperatura e carga da CPU, RAM, sistema operacional, tempo ligado, modelos instalados e o modelo carregado no momento.
 
-Só você vê essas estatísticas.
+Só você vê essas estatísticas. Os locatários veem apenas os nomes dos seus modelos, a menos que você os oculte ao editar o anúncio.
 
 ## Quando você é avisado
 
@@ -191,6 +191,7 @@ Você recebe **um e-mail e uma notificação** (o sino no topo do site) quando:
 
 - **sua GPU é alugada,**
 - **um locatário está esperando** pela sua GPU enquanto ela está offline (no máximo uma vez por dia por GPU). Ligue a máquina para aceitar o aluguel.
+- **sua GPU não pode ser alugada porque não tem nenhum modelo de IA.** [Como resolver](/pt-br/providers/troubleshooting/#minha-máquina-está-online-mas-não-pode-ser-alugada).
 - **um saque é enviado** ou não é concluído.
 - **um anúncio está há um dia sem máquina** (enviado uma única vez). O e-mail leva você ao comando que conclui a configuração.
 

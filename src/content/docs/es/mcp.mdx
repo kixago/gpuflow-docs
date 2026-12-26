@@ -11,8 +11,9 @@ import { LinkButton, Tabs, TabItem } from '@astrojs/starlight/components';
 GPUFlow tiene un servidor MCP, así que asistentes como Claude, ChatGPT y Cursor pueden consultar precios de GPU por ti. Pregunta cuánto cuesta alquilar una tarjeta o cuánto podría ganar tu propia GPU aquí, y el asistente responde con los mismos datos que este sitio.
 
 <LinkButton href="https://claude.ai/directory/connectors/gpuflow" icon="external">Añadir a Claude</LinkButton>
+<LinkButton href="https://gpuflow.app/chatgpt" icon="external">Añadir a ChatGPT</LinkButton>
 
-Abre GPUFlow en el directorio de conectores de Claude, donde lo conectas con un clic. Para otros asistentes, usa la dirección de abajo.
+Cada botón abre GPUFlow en el directorio de ese asistente, donde lo conectas con uno o dos clics. Para otros asistentes, usa la dirección de abajo.
 
 ## Dirección del servidor
 
@@ -24,12 +25,14 @@ No necesitas cuenta ni iniciar sesión. Las herramientas solo leen precios públ
 
 ## Qué preguntar
 
+- “Búscame una GPU con al menos 12 GB de VRAM para alquilar ahora mismo.”
 - “¿Cuánto cuesta alquilar una RTX 4090 por hora ahora mismo?”
 - “¿Cuánto ganaría mi RTX 3090 en GPUFlow a 12 horas al día, con la electricidad a 0,30 $ por kWh?”
 - “¿Qué GPU ofrecen más VRAM por el dinero?”
 
 ## Qué puede consultar
 
+- `find_gpu_to_rent`: GPU en línea y libres para alquilar en este momento, con el precio y un enlace para alquilar cada una.
 - `list_gpu_models`: Todos los modelos de GPU que conoce GPUFlow, con VRAM, potencia nominal y precios.
 - `gpu_market_rate`: Cuánto cuesta alquilar una GPU por hora en otros sitios de alquiler, y su precio típico en GPUFlow.
 - `estimate_gpu_earnings`: Cuánto ganaría alquilar una GPU en GPUFlow: el alquiler, menos la comisión, menos la electricidad.

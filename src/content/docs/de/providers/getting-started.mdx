@@ -23,7 +23,7 @@ Sie führen auf dem Rechner mit der GPU **einen einzigen Befehl** aus. Er instal
 - Ein GPUFlow-Konto. [Hier legen Sie eines an](https://gpuflow.app/de/join). Bestätigen Sie auch Ihre E-Mail-Adresse: Ihr Angebot geht erst nach der Bestätigung live, und ohne sie können Sie sich nicht auszahlen lassen.
 
 <Aside>
-Unter Windows und macOS ist Ihre GPU online, solange Sie am Rechner angemeldet sind, denn so läuft Ollama dort. Unter Linux läuft alles ab dem Systemstart als Dienst.
+Unter Windows und macOS fragt das Installationsprogramm, ob Ihre GPU online bleiben soll, wenn niemand angemeldet ist. Bei Ja startet sie auch mit dem Rechner; Windows oder macOS fragt dafür einmal um Erlaubnis. Bei Nein ist sie nur online, solange Sie angemeldet sind. Auf Wunsch geht der Rechner auch nicht in den Ruhezustand, solange er am Strom hängt. Unter Linux läuft alles immer ab dem Systemstart als Dienst.
 </Aside>
 
 ## 1. Installationsbefehl kopieren
@@ -138,7 +138,7 @@ $env:GPUFLOW_MODEL='qwen2.5:14b'; irm https://gpuflow.app/downloads/install.ps1 
 Sie betreiben schon einen eigenen OpenAI-kompatiblen Server? Hängen Sie `--engine none --ollama-url http://127.0.0.1:<port>` an.
 
 <Aside type="tip">
-Schreiben Sie die Modelle, die Sie bereitstellen, in die Beschreibung Ihres Angebots. Dort suchen Mieter danach.
+Mieter sehen, welche Modelle auf Ihrem Rechner laufen, und können danach suchen. Ist der Name eines Modells privat, schalten Sie das beim Bearbeiten des Angebots aus.
 </Aside>
 
 ## Den Agenten prüfen
@@ -172,7 +172,7 @@ Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50 -Wait
 
 Der erste Befehl zeigt, ob der Agent läuft. Der zweite zeigt das Log fortlaufend an.
 
-Der Agent startet nach einem Absturz oder Neustart von selbst neu. Er baut nur **ausgehende** Verbindungen auf, zu `gpuflow.app` und `ws.gpuflow.app`. Deshalb funktioniert er hinter jedem Heimrouter ohne Portweiterleitung. Unter Windows startet der Agent bei der Anmeldung und wird nach einem Absturz nicht neu gestartet; falls er einmal stoppt, melden Sie sich ab und wieder an oder führen Sie den Befehl aus dem Dashboard noch einmal aus.
+Der Agent startet nach einem Absturz oder Neustart von selbst neu. Er baut nur **ausgehende** Verbindungen auf, zu `gpuflow.app` und `ws.gpuflow.app`. Deshalb funktioniert er hinter jedem Heimrouter ohne Portweiterleitung. Unter Windows startet der Agent bei der Anmeldung und wird nach einem Absturz nicht neu gestartet; falls er einmal stoppt, melden Sie sich ab und wieder an oder führen Sie den Befehl aus dem Dashboard noch einmal aus. Haben Sie gewählt, dass die GPU auch ohne Anmeldung online bleibt, startet der Agent mit dem Rechner und startet von selbst neu.
 
 ## Live-Werte
 
@@ -183,7 +183,7 @@ Jede Rechner-Karte unter **Meine Rechner** zeigt, alle 15 Sekunden aktualisiert:
 - **GPU:** Temperatur, Last, VRAM, Leistungsaufnahme, Lüfter, Taktraten, PCIe-Verbindung.
 - **System und Modelle:** CPU-Temperatur und -Last, RAM, Betriebssystem, Laufzeit, installierte Modelle und das gerade geladene Modell.
 
-Nur Sie sehen diese Werte.
+Nur Sie sehen diese Werte. Mieter sehen nur die Namen Ihrer Modelle, außer Sie blenden sie beim Bearbeiten des Angebots aus.
 
 ## Worüber Sie informiert werden
 
@@ -191,6 +191,7 @@ Sie bekommen **eine E-Mail und eine Benachrichtigung** (die Glocke oben auf der 
 
 - **Ihre GPU gemietet wird,**
 - **ein Mieter** auf Ihre GPU **wartet**, während sie offline ist (höchstens einmal am Tag pro GPU). Starten Sie den Rechner, um die Miete zu bekommen.
+- **Ihre GPU nicht gemietet werden kann, weil ein KI-Modell fehlt.** [So beheben Sie es](/de/providers/troubleshooting/#mein-rechner-ist-online-kann-aber-nicht-gemietet-werden).
 - **eine Auszahlung gesendet wurde** oder nicht durchging.
 - **ein Angebot seit einem Tag keine Maschine hat** (einmalig). Die E-Mail führt Sie zu dem Befehl, der die Einrichtung abschließt.
 

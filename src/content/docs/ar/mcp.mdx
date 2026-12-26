@@ -11,8 +11,9 @@ import { LinkButton, Tabs, TabItem } from '@astrojs/starlight/components';
 لدى GPUFlow خادم MCP، لذا يمكن لمساعدين مثل Claude وChatGPT وCursor البحث عن أسعار وحدات GPU نيابةً عنك. اسأل كم يكلّف استئجار بطاقة، أو كم يمكن أن تكسب وحدة GPU الخاصة بك هنا، وسيجيبك المساعد من الأرقام نفسها التي يعرضها هذا الموقع.
 
 <LinkButton href="https://claude.ai/directory/connectors/gpuflow" icon="external">أضِف إلى Claude</LinkButton>
+<LinkButton href="https://gpuflow.app/chatgpt" icon="external">أضِف إلى ChatGPT</LinkButton>
 
-يفتح GPUFlow في دليل الموصلات في Claude، حيث يمكن ربطه بنقرة واحدة. للمساعدات الأخرى، استخدم العنوان أدناه.
+يفتح كل زر GPUFlow في دليل ذلك المساعد، حيث يمكن ربطه بنقرة أو نقرتين. للمساعدات الأخرى، استخدم العنوان أدناه.
 
 ## عنوان الخادم
 
@@ -24,12 +25,14 @@ https://gpuflow.app/mcp
 
 ## أسئلة يمكنك طرحها
 
+- “ابحث لي عن وحدة GPU بذاكرة VRAM لا تقل عن 12 GB لأستأجرها الآن.”
 - “كم يكلّف استئجار RTX 4090 في الساعة الآن؟”
 - “كم ستكسب RTX 3090 الخاصة بي على GPUFlow بمعدل 12 ساعة يوميًا، مع كهرباء بسعر 0.30 دولار للكيلوواط ساعة؟”
 - “أي وحدات GPU تمنح أكبر قدر من VRAM مقابل السعر؟”
 
 ## ما الذي يمكنه البحث عنه
 
+- `find_gpu_to_rent`: وحدات GPU المتصلة والمتاحة للإيجار في هذه اللحظة، مع السعر ورابط لاستئجار كل منها.
 - `list_gpu_models`: كل طرازات GPU التي يعرفها GPUFlow، مع VRAM والقدرة الاسمية والأسعار.
 - `gpu_market_rate`: سعر استئجار وحدة GPU في الساعة على مواقع تأجير أخرى، وسعرها المعتاد على GPUFlow.
 - `estimate_gpu_earnings`: ما ستكسبه من تأجير وحدة GPU على GPUFlow: الإيجار، مطروحًا منه الرسوم والكهرباء.

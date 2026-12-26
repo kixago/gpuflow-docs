@@ -23,7 +23,7 @@ Vous lancez **une seule commande** sur l'ordinateur équipé du GPU. Elle instal
 - Un compte GPUFlow. [Créez-en un ici](https://gpuflow.app/fr/join). Confirmez aussi votre adresse e-mail : votre annonce n'est publiée qu'une fois l'adresse confirmée, et c'est nécessaire pour être payé.
 
 <Aside>
-Sous Windows et macOS, votre GPU est en ligne tant que votre session est ouverte sur l'ordinateur, car c'est ainsi qu'Ollama y fonctionne. Sous Linux, tout tourne comme un service dès le démarrage.
+Sous Windows et macOS, l'installateur demande si votre GPU doit rester en ligne quand aucune session n'est ouverte. Si vous dites oui, il démarre aussi avec l'ordinateur ; Windows ou macOS demande votre autorisation une fois. Si vous dites non, il n'est en ligne que lorsque votre session est ouverte. L'installateur peut aussi empêcher l'ordinateur de se mettre en veille quand il est branché. Sous Linux, tout tourne toujours comme un service dès le démarrage.
 </Aside>
 
 ## 1. Copier votre commande d'installation
@@ -138,7 +138,7 @@ $env:GPUFLOW_MODEL='qwen2.5:14b'; irm https://gpuflow.app/downloads/install.ps1 
 Vous faites déjà tourner votre propre serveur compatible OpenAI ? Ajoutez `--engine none --ollama-url http://127.0.0.1:<port>`.
 
 <Aside type="tip">
-Indiquez dans la description de votre annonce les modèles que vous proposez. C'est là que les locataires les cherchent.
+Les locataires voient les modèles de votre machine et peuvent les rechercher. Si le nom d'un modèle est privé, désactivez cet affichage en modifiant l'annonce.
 </Aside>
 
 ## Surveiller l'agent
@@ -172,7 +172,7 @@ Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50 -Wait
 
 La première commande indique si l'agent fonctionne. La seconde affiche son journal en continu.
 
-L'agent se relance tout seul après un plantage ou un redémarrage de l'ordinateur. Il n'établit que des connexions **sortantes**, vers `gpuflow.app` et `ws.gpuflow.app` : il fonctionne donc derrière n'importe quel routeur domestique, sans redirection de ports. Sous Windows, l'agent démarre à l'ouverture de session et n'est pas relancé après un plantage ; s'il s'arrête, fermez puis rouvrez votre session ou relancez la commande du tableau de bord.
+L'agent se relance tout seul après un plantage ou un redémarrage de l'ordinateur. Il n'établit que des connexions **sortantes**, vers `gpuflow.app` et `ws.gpuflow.app` : il fonctionne donc derrière n'importe quel routeur domestique, sans redirection de ports. Sous Windows, l'agent démarre à l'ouverture de session et n'est pas relancé après un plantage ; s'il s'arrête, fermez puis rouvrez votre session ou relancez la commande du tableau de bord. Si vous avez choisi de le garder en ligne sans session ouverte, il démarre avec l'ordinateur et se relance tout seul.
 
 ## Statistiques en direct
 
@@ -183,7 +183,7 @@ Chaque carte de machine dans **Mes machines** affiche, avec une mise à jour tou
 - **GPU :** température, charge, VRAM, consommation électrique, ventilateur, fréquences, lien PCIe.
 - **Système et modèles :** température et charge du CPU, RAM, système d'exploitation, temps de fonctionnement, modèles installés et modèle chargé en ce moment.
 
-Vous seul voyez ces statistiques.
+Vous seul voyez ces statistiques. Les locataires ne voient que les noms de vos modèles, sauf si vous les masquez en modifiant l'annonce.
 
 ## Ce dont vous êtes averti
 
@@ -191,6 +191,7 @@ Vous recevez **un e-mail et une notification** (la cloche en haut du site) quand
 
 - **votre GPU est loué,**
 - **un locataire attend** votre GPU alors qu'il est hors ligne (au plus une fois par jour et par GPU). Allumez la machine pour prendre la location.
+- **votre GPU ne peut pas être loué parce qu'il n'a aucun modèle d'IA.** [Comment y remédier](/fr/providers/troubleshooting/#ma-machine-est-en-ligne-mais-elle-ne-peut-pas-être-louée).
 - **un retrait est envoyé,** ou n'a pas abouti.
 - **une annonce est sans machine depuis un jour** (envoyé une seule fois). L'e-mail vous conduit à la commande qui termine l'installation.
 

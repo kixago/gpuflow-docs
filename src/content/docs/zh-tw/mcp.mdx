@@ -11,8 +11,9 @@ import { LinkButton, Tabs, TabItem } from '@astrojs/starlight/components';
 GPUFlow 提供 MCP 伺服器，Claude、ChatGPT、Cursor 等助理可以替你查詢 GPU 價格。問問某張顯示卡的租金是多少，或是你自己的 GPU 在這裡能賺多少，助理會用與本站相同的數據回答。
 
 <LinkButton href="https://claude.ai/directory/connectors/gpuflow" icon="external">新增到 Claude</LinkButton>
+<LinkButton href="https://gpuflow.app/chatgpt" icon="external">新增到 ChatGPT</LinkButton>
 
-在 Claude 的連接器目錄中開啟 GPUFlow，點一下即可連接。其他助理請使用下方的位址。
+每個按鈕都會在對應助理的目錄中開啟 GPUFlow，點一兩下即可連接。其他助理請使用下方的位址。
 
 ## 伺服器位址
 
@@ -24,12 +25,14 @@ https://gpuflow.app/mcp
 
 ## 可以這樣問
 
+- “幫我找一張顯示記憶體至少 12 GB、現在就能租的 GPU。”
 - “RTX 4090 現在每小時租金是多少？”
 - “每天 12 小時、電價每度 0.30 美元，我的 RTX 3090 在 GPUFlow 上能賺多少？”
 - “哪些 GPU 的顯示記憶體 CP 值最高？”
 
 ## 它能查詢什麼
 
+- `find_gpu_to_rent`: 此刻在線且可租用的 GPU，附價格和租用連結。
 - `list_gpu_models`: GPUFlow 收錄的所有 GPU 型號，包含顯示記憶體、額定功率和價格。
 - `gpu_market_rate`: 某款 GPU 在其他租賃平台的每小時租金，以及它在 GPUFlow 上的常見價格。
 - `estimate_gpu_earnings`: 在 GPUFlow 出租 GPU 的收益：租金扣除手續費，再扣除電費。

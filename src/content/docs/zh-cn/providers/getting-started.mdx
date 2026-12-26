@@ -23,7 +23,7 @@ import myGpus from '../../../../assets/screens/zh-cn/provider-my-gpus.png';
 - 一个 GPUFlow 账户。[在这里创建](https://gpuflow.app/zh-CN/join)。也请验证您的电子邮件地址：验证后您的上架信息才会发布，收款时也需要用到。
 
 <Aside>
-在 Windows 和 macOS 上，只要您保持登录电脑，GPU 就在线，因为 Ollama 在这些系统上就是这样运行的。在 Linux 上，它从开机起作为服务运行。
+在 Windows 和 macOS 上，安装程序会询问在没有人登录时是否让 GPU 保持在线。选择“是”，它还会随电脑一起启动，Windows 或 macOS 会请求一次授权。选择“否”，它只在您登录期间在线。安装程序还可以让电脑在接通电源时不进入睡眠。在 Linux 上，它始终作为服务从开机起运行。
 </Aside>
 
 ## 1. 复制您的安装命令
@@ -138,7 +138,7 @@ $env:GPUFLOW_MODEL='qwen2.5:14b'; irm https://gpuflow.app/downloads/install.ps1 
 已经在运行您自己的兼容 OpenAI 的服务器？请加上 `--engine none --ollama-url http://127.0.0.1:<port>`。
 
 <Aside type="tip">
-把您提供的模型写进上架信息的描述中。租用者会在那里找。
+租用者能看到您的机器运行哪些模型，也可以按模型搜索。如果某个模型的名称不便公开，请在编辑上架信息时关闭显示。
 </Aside>
 
 ## 查看运行状态
@@ -172,7 +172,7 @@ Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50 -Wait
 
 第一条命令显示代理是否在运行，第二条持续显示它的日志。
 
-代理在崩溃或重启后会自动重新启动。它只建立**出站**连接，连接到 `gpuflow.app` 和 `ws.gpuflow.app`，所以在任何家用路由器后面都能工作，不需要端口转发。在 Windows 上，代理在您登录时启动，崩溃后不会自动重启；如果它停了，请注销后重新登录，或再运行一次控制面板里的命令。
+代理在崩溃或重启后会自动重新启动。它只建立**出站**连接，连接到 `gpuflow.app` 和 `ws.gpuflow.app`，所以在任何家用路由器后面都能工作，不需要端口转发。在 Windows 上，代理在您登录时启动，崩溃后不会自动重启；如果它停了，请注销后重新登录，或再运行一次控制面板里的命令。如果您选择了在无人登录时也保持在线，它会随电脑启动，并自动重启。
 
 ## 实时数据
 
@@ -183,7 +183,7 @@ Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50 -Wait
 - **GPU**：温度、负载、显存、功耗、风扇、时钟频率、PCIe 链路。
 - **系统和模型**：CPU 温度和负载、内存、操作系统、运行时间、已安装的模型，以及当前加载的模型。
 
-这些数据只有您能看到。
+这些数据只有您能看到。租用者只能看到模型名称，您也可以在编辑上架信息时将其隐藏。
 
 ## 您会收到哪些通知
 
@@ -191,6 +191,7 @@ Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50 -Wait
 
 - **您的 GPU 被租用**，
 - **有租用者在等**您离线的 GPU（每块 GPU 每天最多一次）。启动机器即可接下这次租用。
+- **您的 GPU 因为没有 AI 模型而无法出租。** [解决方法](/zh-cn/providers/troubleshooting/#我的机器在线但无法出租)。
 - **提现已发出**，或未成功。
 - **某个项目一天后仍没有机器**（只发一次）。邮件会带您到完成设置的命令。
 

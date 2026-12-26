@@ -50,11 +50,17 @@ Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50
    sudo systemctl start gpuflow-agent
    ```
 
-   On macOS and Windows the agent runs while you are signed in. If it has stopped, sign out and in again, or go on to step 3.
+   On macOS and Windows the agent runs while you are signed in. If it has stopped, sign out and in again, or go on to step 3. If you chose to keep it online with nobody signed in, it doesn't need that: restart the computer or go on to step 3.
 
 3. **Still offline?** Open **My Machines**, copy the command on that machine's card and run it again. It reinstalls the agent and keeps the same machine, so its listing comes back by itself.
 
 A machine that was offline shows as online within about a minute of the agent connecting.
+
+## My machine is online, but it can't be rented
+
+Renters use the AI models on your machine, so without one there is nothing to rent. If GPUFlow finds no model for 10 minutes, renters see your GPU as offline and can't rent it. **My GPUs** says so under the listing, and you get an email about half an hour after it starts. Models that only make embeddings don't count, because renters can't chat with them.
+
+Open **My Machines**, copy the install command and run it again on that computer. It updates the agent, starts Ollama and downloads a model. If you use your own server instead of Ollama, make sure it's running and lists a model. Your GPU can be rented again by itself within a minute or so, and the listing stays as it was. A rental that is already running isn't stopped.
 
 ## Install errors
 
@@ -98,6 +104,15 @@ On macOS and Windows, use these instead:
 <Tabs syncKey="os">
 <TabItem label="macOS">
 
+Only if you chose to keep it online with nobody signed in, run this first:
+
+```bash
+sudo launchctl bootout system/app.gpuflow.agentd
+sudo rm /Library/LaunchDaemons/app.gpuflow.agentd.plist
+```
+
+Then, in every case:
+
 ```bash
 launchctl bootout gui/$(id -u)/app.gpuflow.agent
 rm ~/Library/LaunchAgents/app.gpuflow.agent.plist
@@ -106,6 +121,14 @@ rm -r ~/Library/Application\ Support/GPUFlow
 
 </TabItem>
 <TabItem label="Windows">
+
+Only if you chose to keep it online with nobody signed in, run this first, in PowerShell opened as Administrator:
+
+```powershell
+Unregister-ScheduledTask GPUFlowAgent -Confirm:$false
+```
+
+Then, in every case:
 
 ```powershell
 Stop-Process -Name gpuflow-agent

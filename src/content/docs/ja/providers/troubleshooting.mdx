@@ -50,11 +50,17 @@ Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50
    sudo systemctl start gpuflow-agent
    ```
 
-   macOS と Windows では、サインインしている間だけエージェントが動きます。止まっている場合は、いったんサインアウトしてサインインし直すか、手順 3 に進んでください。
+   macOS と Windows では、サインインしている間だけエージェントが動きます。止まっている場合は、いったんサインアウトしてサインインし直すか、手順 3 に進んでください。サインインしていなくてもオンラインにしておく設定にした場合、この操作は不要です。コンピューターを再起動するか、手順 3 に進んでください。
 
 3. **それでもオフラインの場合:** **マイマシン** を開き、そのマシンのカードにあるコマンドをコピーして、もう一度実行します。エージェントが再インストールされ、同じマシンのまま戻るので、出品も自動で元に戻ります。
 
 オフラインだったマシンは、エージェントが接続してから 1 分ほどでオンラインと表示されます。
+
+## マシンはオンラインなのに借りてもらえない
+
+借り手が使うのは、あなたのマシン上の AI モデルです。モデルがなければ、貸し出せるものがありません。GPUFlow が 10 分間モデルを見つけられないと、借り手には GPU がオフラインと表示され、借りられなくなります。GPU 一覧の出品の下にその旨が表示され、約 30 分後にメールも届きます。埋め込み（embeddings）専用のモデルはチャットに使えないため、数に入りません。
+
+**マイマシン** を開き、インストールコマンドをコピーして、そのコンピューターでもう一度実行してください。エージェントの更新、Ollama の起動、モデルのダウンロードが行われます。Ollama ではなく自分のサーバーを使っている場合は、サーバーが動いていてモデルが表示されるか確認してください。1 分ほどで自動的にまた借りられるようになり、出品内容はそのままです。実行中のレンタルは止まりません。
 
 ## インストールのエラー
 
@@ -98,6 +104,15 @@ macOS と Windows では、代わりに次のコマンドを使います。
 <Tabs syncKey="os">
 <TabItem label="macOS">
 
+サインインしていなくてもオンラインにしておく設定にした場合だけ、先にこれを実行します。
+
+```bash
+sudo launchctl bootout system/app.gpuflow.agentd
+sudo rm /Library/LaunchDaemons/app.gpuflow.agentd.plist
+```
+
+そのあと、どの場合も次を実行します。
+
 ```bash
 launchctl bootout gui/$(id -u)/app.gpuflow.agent
 rm ~/Library/LaunchAgents/app.gpuflow.agent.plist
@@ -106,6 +121,14 @@ rm -r ~/Library/Application\ Support/GPUFlow
 
 </TabItem>
 <TabItem label="Windows">
+
+サインインしていなくてもオンラインにしておく設定にした場合だけ、管理者として開いた PowerShell で先にこれを実行します。
+
+```powershell
+Unregister-ScheduledTask GPUFlowAgent -Confirm:$false
+```
+
+そのあと、どの場合も次を実行します。
 
 ```powershell
 Stop-Process -Name gpuflow-agent

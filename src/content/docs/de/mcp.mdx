@@ -11,8 +11,9 @@ import { LinkButton, Tabs, TabItem } from '@astrojs/starlight/components';
 GPUFlow hat einen MCP-Server, sodass Assistenten wie Claude, ChatGPT und Cursor GPU-Preise für Sie nachschlagen können. Fragen Sie, was eine Karte zur Miete kostet oder was Ihre eigene GPU hier verdienen könnte – der Assistent antwortet mit denselben Zahlen wie diese Website.
 
 <LinkButton href="https://claude.ai/directory/connectors/gpuflow" icon="external">Zu Claude hinzufügen</LinkButton>
+<LinkButton href="https://gpuflow.app/chatgpt" icon="external">Zu ChatGPT hinzufügen</LinkButton>
 
-Öffnet GPUFlow im Connector-Verzeichnis von Claude, wo Sie es mit einem Klick verbinden. Für andere Assistenten nutzen Sie die Adresse unten.
+Öffnet GPUFlow jeweils im Verzeichnis des Assistenten, wo Sie es mit ein, zwei Klicks verbinden. Für andere Assistenten nutzen Sie die Adresse unten.
 
 ## Serveradresse
 
@@ -24,12 +25,14 @@ Kein Konto und keine Anmeldung nötig. Die Tools lesen nur öffentliche Preise.
 
 ## Was Sie fragen können
 
+- “Finde mir eine GPU mit mindestens 12 GB VRAM, die ich jetzt mieten kann.”
 - “Was kostet eine RTX 4090 gerade pro Stunde zur Miete?”
 - “Was würde meine RTX 3090 bei GPUFlow mit 12 Stunden am Tag verdienen, bei Strom zu 0,30 $ pro kWh?”
 - “Welche GPUs bieten am meisten VRAM fürs Geld?”
 
 ## Was er nachschlagen kann
 
+- `find_gpu_to_rent`: GPUs, die gerade online und frei sind, mit Preis und Link zum Mieten.
 - `list_gpu_models`: Alle GPU-Modelle, die GPUFlow kennt, mit VRAM, Nennleistung und Preisen.
 - `gpu_market_rate`: Was eine GPU bei anderen Vermietungsseiten pro Stunde kostet, und ihr typischer Preis bei GPUFlow.
 - `estimate_gpu_earnings`: Was die Vermietung einer GPU bei GPUFlow einbringen würde: die Miete, abzüglich Gebühr und Strom.

@@ -61,13 +61,15 @@ Les crédits servent à payer vos locations. **1 crédit = $0.01**, donc $25 vou
 
 Cliquez sur **Parcourir les GPU** en haut de n'importe quelle page. Les GPU disponibles tout de suite se trouvent dans la section verte **Accès Instantané Disponible**.
 
+**Vous hésitez ?** [Répondez à deux petites questions](https://gpuflow.app/fr/find-a-gpu) et GPUFlow vous montre celui à louer.
+
 <Image src={market} alt="La place de marché avec une carte de GPU et son bouton Louer Maintenant mis en évidence" />
 
 Sur chaque carte, vérifiez :
 
 - **Le prix à l'heure.** C'est ce que vous coûte une heure.
 - **La VRAM.** Les gros modèles d'IA en demandent plus. En gros, un modèle 7B tourne bien avec 8 Go ou plus, un modèle 14B avec 16 Go ou plus.
-- **Le modèle.** Cliquez sur le nom du GPU pour ouvrir sa page. Les fournisseurs indiquent dans la description les modèles d'IA qu'ils proposent (par exemple `qwen2.5:7b`).
+- **Le modèle.** La carte montre les modèles d'IA qui tournent sur ce GPU (par exemple `qwen2.5:7b`), sauf si le fournisseur les masque.
 
 Une fois votre choix fait, cliquez sur **Louer Maintenant - Accès Instantané**.
 
@@ -89,7 +91,7 @@ Le montant total de vos heures est réservé au démarrage. À la fin de la loca
 
 ## 6. Copier votre clé API
 
-Vous arrivez sur **Locations Actuelles**. Votre nouvelle location est tout en haut.
+Quand la location commence, le chat s'ouvre et vous pouvez tout de suite poser une question à votre GPU. Une application ou un script a besoin d'une clé API : cliquez sur **Clé API, plus d'heures, fin de location** en haut du chat. Vous arrivez sur **Locations Actuelles**. Cliquez-y sur **Nouvelle clé** sur votre location, et la clé apparaît.
 
 <Image src={key} alt="Locations Actuelles : le cadre de la clé API, le cadre de l'endpoint et les boutons Ajouter des heures, Nouvelle clé et Terminer maintenant mis en évidence" />
 
@@ -98,6 +100,10 @@ Vous arrivez sur **Locations Actuelles**. Votre nouvelle location est tout en ha
 3. **Les boutons :** **Ajouter des heures** prolonge la location, **Nouvelle clé** crée une nouvelle clé et désactive l'ancienne, **Terminer maintenant** arrête la location et rend le temps non utilisé à vos crédits.
 
 Vous avez perdu la clé ? Cliquez sur **Nouvelle clé**. L'ancienne clé cesse de fonctionner et une nouvelle apparaît.
+
+### Ou discutez directement sur le site
+
+Vous n'avez pas besoin de la clé pour essayer votre GPU. Cliquez sur **Ouvrir le chat** sur la location et tapez votre question. Si le GPU fait tourner plusieurs modèles d'IA, vous pouvez passer de l'un à l'autre au même endroit. La première réponse peut prendre une minute, le temps que le modèle se charge. La conversation reste dans cet onglet du navigateur : GPUFlow ne l'enregistre pas.
 
 **Ensuite :** [utilisez votre clé API](/fr/renters/api-quickstart/) avec `curl`, Python, JavaScript ou une application.
 

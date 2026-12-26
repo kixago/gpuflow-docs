@@ -61,13 +61,15 @@ Mit Credits bezahlen Sie Ihre Mieten. **1 Credit = $0.01**, für $25 bekommen Si
 
 Klicken Sie oben auf einer beliebigen Seite auf **GPUs durchsuchen**. GPUs, die sofort bereit sind, stehen im grünen Bereich **Sofortzugriff Verfügbar**.
 
+**Nicht sicher, welche?** [Beantworten Sie zwei kurze Fragen](https://gpuflow.app/de/find-a-gpu), und GPUFlow zeigt Ihnen die passende GPU.
+
 <Image src={market} alt="Der Marktplatz mit einer GPU-Karte, deren Schaltfläche Jetzt Mieten hervorgehoben ist" />
 
 Prüfen Sie auf jeder Karte:
 
 - **Den Preis pro Stunde.** So viel kostet Sie eine Stunde.
 - **Den VRAM.** Größere KI-Modelle brauchen mehr davon. Als grobe Richtschnur: Ein 7B-Modell läuft gut ab 8 GB, ein 14B-Modell ab 16 GB.
-- **Das Modell.** Klicken Sie auf den Namen der GPU, um ihre Seite zu öffnen. Anbieter schreiben in die Beschreibung, welche KI-Modelle sie bereitstellen (zum Beispiel `qwen2.5:7b`).
+- **Das Modell.** Die Karte zeigt, welche KI-Modelle auf der GPU laufen (zum Beispiel `qwen2.5:7b`), außer der Anbieter blendet sie aus.
 
 Wenn Sie sich entschieden haben, klicken Sie auf **Jetzt Mieten - Sofortzugriff**.
 
@@ -89,7 +91,7 @@ Beim Start wird der volle Betrag für Ihre Stunden reserviert. Wenn die Miete en
 
 ## 6. API-Schlüssel kopieren
 
-Sie landen auf **Aktuelle Mieten**. Ihre neue Miete steht ganz oben.
+Wenn die Miete beginnt, öffnet sich der Chat, und Sie können Ihre GPU gleich etwas fragen. Eine App oder ein Skript braucht einen API-Schlüssel: Klicken Sie oben im Chat auf **API-Schlüssel, mehr Stunden, Miete beenden**. Damit kommen Sie zu **Aktuelle Mieten**. Klicken Sie dort bei Ihrer Miete auf **Neuer Schlüssel**, dann erscheint der Schlüssel.
 
 <Image src={key} alt="Aktuelle Mieten: das Feld mit dem API-Schlüssel, das Feld mit dem Endpunkt und die Schaltflächen Stunden hinzufügen, Neuer Schlüssel und Jetzt beenden hervorgehoben" />
 
@@ -98,6 +100,10 @@ Sie landen auf **Aktuelle Mieten**. Ihre neue Miete steht ganz oben.
 3. **Die Schaltflächen:** **Stunden hinzufügen** verlängert die Miete. **Neuer Schlüssel** erzeugt einen neuen Schlüssel und schaltet den alten ab. **Jetzt beenden** beendet die Miete und bucht die ungenutzte Zeit zurück auf Ihre Credits.
 
 Schlüssel verloren? Klicken Sie auf **Neuer Schlüssel**. Der alte Schlüssel funktioniert dann nicht mehr, und ein neuer erscheint.
+
+### Oder direkt auf der Website chatten
+
+Um Ihre GPU auszuprobieren, brauchen Sie den Schlüssel nicht. Klicken Sie bei der Miete auf **Chat öffnen** und tippen Sie Ihre Frage ein. Laufen auf der GPU mehrere KI-Modelle, können Sie dort zwischen ihnen wechseln. Die erste Antwort kann eine Minute dauern, weil das Modell erst geladen wird. Das Gespräch bleibt in diesem Browser-Tab: GPUFlow speichert es nicht.
 
 **Weiter:** [Ihren API-Schlüssel verwenden](/de/renters/api-quickstart/), mit `curl`, Python, JavaScript oder in einer App.
 

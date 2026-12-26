@@ -23,7 +23,7 @@ You run **one command** on the computer with the GPU. It installs everything, co
 - A GPUFlow account. [Create one here](https://gpuflow.app/en/join). Confirm your email address too: your listing goes live only once it's confirmed, and you need it to get paid.
 
 <Aside>
-On Windows and macOS your GPU is online while you are signed in to the computer, because that is how Ollama runs there. On Linux it runs as a service from startup.
+On Windows and macOS the installer asks whether to keep your GPU online when nobody is signed in. Say yes and it also starts with the computer; Windows or macOS asks for permission once. Say no and it's online only while you are signed in. It can also stop the computer from going to sleep while it's plugged in. On Linux it always runs as a service from startup.
 </Aside>
 
 ## 1. Copy your install command
@@ -138,7 +138,7 @@ $env:GPUFLOW_MODEL='qwen2.5:14b'; irm https://gpuflow.app/downloads/install.ps1 
 Already run your own OpenAI-compatible server? Add `--engine none --ollama-url http://127.0.0.1:<port>`.
 
 <Aside type="tip">
-Write the models you serve into your listing's description. Renters look for them there.
+Renters see which models your machine runs, and can search for them. If a model's name is private, turn that off when you edit the listing.
 </Aside>
 
 ## Checking on it
@@ -172,7 +172,7 @@ Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50 -Wait
 
 The first command shows whether the agent is running. The second follows its log.
 
-The agent restarts itself after a crash or a reboot. It only makes **outgoing** connections, to `gpuflow.app` and `ws.gpuflow.app`, so it works behind any home router without port forwarding. On Windows the agent starts when you sign in and isn't restarted after a crash; if it ever stops, sign out and in again or run the dashboard command once more.
+The agent restarts itself after a crash or a reboot. It only makes **outgoing** connections, to `gpuflow.app` and `ws.gpuflow.app`, so it works behind any home router without port forwarding. On Windows the agent starts when you sign in and isn't restarted after a crash; if it ever stops, sign out and in again or run the dashboard command once more. If you chose to keep it online with nobody signed in, it starts with the computer and restarts by itself.
 
 ## Live stats
 
@@ -183,7 +183,7 @@ Each machine card on **My Machines** shows, updated every 15 seconds:
 - **GPU:** temperature, load, VRAM, power draw, fan, clock speeds, PCIe link.
 - **System and models:** CPU temperature and load, RAM, operating system, uptime, installed models, and the model loaded right now.
 
-Only you can see these stats.
+Only you can see these stats. Renters see only the names of your models, unless you hide them when you edit the listing.
 
 ## What you'll be told
 
@@ -191,6 +191,7 @@ You get **an email and a notification** (the bell at the top of the site) when:
 
 - **your GPU is rented,**
 - **a renter is waiting** for your GPU while it's offline (at most once a day per GPU). Start the machine to take the rental.
+- **your GPU can't be rented because it has no AI model.** [How to fix it](/providers/troubleshooting/#my-machine-is-online-but-it-cant-be-rented).
 - **a cash-out is sent,** or didn't go through.
 - **a listing has had no machine for a day** (sent once). The email takes you to the command that finishes the setup.
 

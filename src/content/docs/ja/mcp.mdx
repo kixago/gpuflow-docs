@@ -11,8 +11,9 @@ import { LinkButton, Tabs, TabItem } from '@astrojs/starlight/components';
 GPUFlow には MCP サーバーがあるので、Claude、ChatGPT、Cursor などのアシスタントが GPU の価格を代わりに調べられます。カードのレンタル相場や、あなたの GPU がここでいくら稼げるかを聞けば、このサイトと同じ数字で答えてくれます。
 
 <LinkButton href="https://claude.ai/directory/connectors/gpuflow" icon="external">Claude に追加</LinkButton>
+<LinkButton href="https://gpuflow.app/chatgpt" icon="external">ChatGPT に追加</LinkButton>
 
-Claude のコネクタディレクトリで GPUFlow を開きます。ワンクリックで接続できます。ほかのアシスタントでは下のアドレスを使ってください。
+それぞれのアシスタントのディレクトリで GPUFlow を開きます。1、2 回のクリックで接続できます。ほかのアシスタントでは下のアドレスを使ってください。
 
 ## サーバーのアドレス
 
@@ -24,12 +25,14 @@ https://gpuflow.app/mcp
 
 ## 質問の例
 
+- “VRAM が 12 GB 以上で、今すぐ借りられる GPU を探して。”
 - “RTX 4090 の今の 1 時間あたりのレンタル相場は？”
 - “1 日 12 時間、電気代 1 kWh あたり 0.30 ドルで、私の RTX 3090 は GPUFlow でいくら稼げる？”
 - “価格のわりに VRAM が多い GPU はどれ？”
 
 ## 調べられること
 
+- `find_gpu_to_rent`: 今オンラインで空いている GPU（価格とレンタル用リンクつき）。
 - `list_gpu_models`: GPUFlow が把握しているすべての GPU モデル（VRAM、定格電力、価格つき）。
 - `gpu_market_rate`: 他のレンタルサイトでの GPU の 1 時間あたりの相場と、GPUFlow での一般的な価格。
 - `estimate_gpu_earnings`: GPUFlow で GPU を貸し出した場合の収益：レンタル料から手数料と電気代を引いた額。

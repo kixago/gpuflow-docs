@@ -61,13 +61,15 @@ Credits are what you pay for rentals with. **1 credit = $0.01**, so $25 buys 2,5
 
 Click **Browse GPUs** at the top of any page. GPUs that are ready right now are in the green **Instant Access Available** section.
 
+**Not sure which one?** [Answer two short questions](https://gpuflow.app/en/find-a-gpu) and GPUFlow shows you the one to rent.
+
 <Image src={market} alt="The marketplace with one GPU card and its Rent Now button highlighted" />
 
 On each card, check:
 
 - **The price per hour.** This is what one hour costs you.
 - **VRAM.** Bigger AI models need more. As a rough guide, a 7B model runs well on 8 GB or more, a 14B model on 16 GB or more.
-- **The model.** Click the GPU's name to open its page. Providers write which AI models they serve (for example `qwen2.5:7b`) in the description.
+- **The model.** The card shows which AI models run on that GPU (for example `qwen2.5:7b`), unless the provider hides them.
 
 When you've picked one, click **Rent Now - Instant Access**.
 
@@ -89,7 +91,7 @@ The full amount for your hours is held when you start. When the rental ends, you
 
 ## 6. Copy your API key
 
-You land on **Current Rentals**. Your new rental is at the top.
+When the rental starts, the chat opens, so you can ask your GPU something right away. An app or script needs an API key: click **API key, more hours, end rental** at the top of the chat. That takes you to **Current Rentals**. Click **New key** on your rental there, and the key appears.
 
 <Image src={key} alt="Current Rentals: the API key box, the endpoint box and the Add hours, New key and End now buttons highlighted" />
 
@@ -98,6 +100,10 @@ You land on **Current Rentals**. Your new rental is at the top.
 3. **The buttons:** **Add hours** extends the rental, **New key** makes a new key and switches off the old one, **End now** stops the rental and returns the unused time to your credits.
 
 Lost the key? Click **New key**. The old key stops working and a new one appears.
+
+### Or just chat on the site
+
+You don't need the key to try your GPU. Click **Open chat** on the rental and type your question. If the GPU runs more than one AI model, you can switch between them there. The first answer can take a minute while the model loads. The conversation stays in that browser tab: GPUFlow doesn't store it.
 
 **Next:** [use your API key](/renters/api-quickstart/) with `curl`, Python, JavaScript or an app.
 

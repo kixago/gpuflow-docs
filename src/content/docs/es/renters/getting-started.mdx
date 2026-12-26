@@ -61,13 +61,15 @@ Con los créditos pagas los alquileres. **1 crédito = $0.01**, así que con $25
 
 Haz clic en **Explorar GPUs**, arriba en cualquier página. Las GPUs disponibles ahora mismo están en la sección verde **Acceso Instantáneo Disponible**.
 
+**¿No sabes cuál elegir?** [Responde a dos preguntas cortas](https://gpuflow.app/es/find-a-gpu) y GPUFlow te muestra cuál alquilar.
+
 <Image src={market} alt="El mercado con una tarjeta de GPU y su botón Alquilar Ahora resaltado" />
 
 En cada tarjeta, fíjate en:
 
 - **El precio por hora.** Es lo que te cuesta una hora.
 - **La VRAM.** Los modelos de IA más grandes necesitan más. Como referencia, un modelo de 7B funciona bien con 8 GB o más, y uno de 14B con 16 GB o más.
-- **El modelo.** Haz clic en el nombre de la GPU para abrir su página. Los proveedores indican en la descripción qué modelos de IA ofrecen (por ejemplo `qwen2.5:7b`).
+- **El modelo.** La tarjeta muestra qué modelos de IA hay en esa GPU (por ejemplo `qwen2.5:7b`), salvo que el proveedor los oculte.
 
 Cuando hayas elegido una, haz clic en **Alquilar Ahora - Acceso Instantáneo**.
 
@@ -89,7 +91,7 @@ Al empezar se reserva el importe completo de tus horas. Cuando termina el alquil
 
 ## 6. Copia tu clave API
 
-Llegas a **Alquileres Actuales**. Tu nuevo alquiler aparece arriba del todo.
+Cuando empieza el alquiler, se abre el chat y puedes preguntarle algo a tu GPU enseguida. Una app o un script necesita una clave API: haz clic en **Clave API, más horas, terminar alquiler** en la parte de arriba del chat. Eso te lleva a **Alquileres Actuales**. Ahí, haz clic en **Nueva clave** en tu alquiler y aparece la clave.
 
 <Image src={key} alt="Alquileres Actuales: el cuadro de la clave API, el cuadro del endpoint y los botones Añadir horas, Nueva clave y Terminar ahora resaltados" />
 
@@ -98,6 +100,10 @@ Llegas a **Alquileres Actuales**. Tu nuevo alquiler aparece arriba del todo.
 3. **Los botones:** **Añadir horas** alarga el alquiler, **Nueva clave** crea una clave nueva y desactiva la anterior, y **Terminar ahora** detiene el alquiler y devuelve el tiempo no usado a tus créditos.
 
 ¿Perdiste la clave? Haz clic en **Nueva clave**. La clave anterior deja de funcionar y aparece una nueva.
+
+### O chatea directamente en el sitio
+
+No necesitas la clave para probar tu GPU. Haz clic en **Abrir chat** en el alquiler y escribe tu pregunta. Si la GPU tiene más de un modelo de IA, puedes cambiar de uno a otro ahí mismo. La primera respuesta puede tardar un minuto mientras se carga el modelo. La conversación se queda en esa pestaña del navegador: GPUFlow no la guarda.
 
 **Siguiente:** [usa tu clave API](/es/renters/api-quickstart/) con `curl`, Python, JavaScript o una app.
 

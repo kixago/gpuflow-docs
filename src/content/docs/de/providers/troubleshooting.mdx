@@ -50,11 +50,17 @@ Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50
    sudo systemctl start gpuflow-agent
    ```
 
-   Unter macOS und Windows läuft der Agent, solange Sie angemeldet sind. Läuft er nicht mehr, melden Sie sich ab und wieder an oder machen Sie mit Schritt 3 weiter.
+   Unter macOS und Windows läuft der Agent, solange Sie angemeldet sind. Läuft er nicht mehr, melden Sie sich ab und wieder an oder machen Sie mit Schritt 3 weiter. Haben Sie gewählt, dass die GPU auch ohne Anmeldung online bleibt, ist das nicht nötig: Starten Sie den Rechner neu oder machen Sie mit Schritt 3 weiter.
 
 3. **Immer noch offline?** Öffnen Sie **Meine Rechner**, kopieren Sie den Befehl auf der Karte dieses Rechners und führen Sie ihn erneut aus. Er installiert den Agenten neu und behält denselben Rechner bei. Das Angebot ist dann von selbst wieder da.
 
 Ein Rechner, der offline war, erscheint etwa eine Minute nach dem Verbinden des Agenten wieder als online.
+
+## Mein Rechner ist online, kann aber nicht gemietet werden
+
+Mieter nutzen die KI-Modelle auf Ihrem Rechner. Ohne Modell gibt es also nichts zu mieten. Findet GPUFlow 10 Minuten lang keines, sehen Mieter Ihre GPU als offline und können sie nicht mieten. Unter „Meine GPUs“ steht das beim Angebot, und nach etwa einer halben Stunde bekommen Sie eine E-Mail. Modelle, die nur Embeddings erzeugen, zählen nicht, weil Mieter nicht mit ihnen chatten können.
+
+Öffnen Sie **Meine Rechner**, kopieren Sie den Installationsbefehl und führen Sie ihn auf diesem Rechner erneut aus. Er aktualisiert den Agenten, startet Ollama und lädt ein Modell herunter. Wenn Sie statt Ollama einen eigenen Server nutzen, prüfen Sie, ob er läuft und ein Modell auflistet. Nach etwa einer Minute kann Ihre GPU von selbst wieder gemietet werden, und das Angebot bleibt, wie es war. Eine laufende Miete wird nicht beendet.
 
 ## Installationsfehler
 
@@ -98,6 +104,15 @@ Unter macOS und Windows verwenden Sie stattdessen diese Befehle:
 <Tabs syncKey="os">
 <TabItem label="macOS">
 
+Nur wenn die GPU auch ohne Anmeldung online bleiben sollte, führen Sie zuerst dies aus:
+
+```bash
+sudo launchctl bootout system/app.gpuflow.agentd
+sudo rm /Library/LaunchDaemons/app.gpuflow.agentd.plist
+```
+
+Danach in jedem Fall:
+
 ```bash
 launchctl bootout gui/$(id -u)/app.gpuflow.agent
 rm ~/Library/LaunchAgents/app.gpuflow.agent.plist
@@ -106,6 +121,14 @@ rm -r ~/Library/Application\ Support/GPUFlow
 
 </TabItem>
 <TabItem label="Windows">
+
+Nur wenn die GPU auch ohne Anmeldung online bleiben sollte, führen Sie zuerst dies in einer als Administrator geöffneten PowerShell aus:
+
+```powershell
+Unregister-ScheduledTask GPUFlowAgent -Confirm:$false
+```
+
+Danach in jedem Fall:
 
 ```powershell
 Stop-Process -Name gpuflow-agent

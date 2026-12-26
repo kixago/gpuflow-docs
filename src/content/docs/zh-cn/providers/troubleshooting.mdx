@@ -50,11 +50,17 @@ Get-Content "$env:LOCALAPPDATA\GPUFlow\agent.log" -Tail 50
    sudo systemctl start gpuflow-agent
    ```
 
-   在 macOS 和 Windows 上，代理在您登录期间运行。如果它已停止，请注销后重新登录，或继续第 3 步。
+   在 macOS 和 Windows 上，代理在您登录期间运行。如果它已停止，请注销后重新登录，或继续第 3 步。如果您选择了在无人登录时也保持在线，则不需要这样做：重启电脑，或继续第 3 步。
 
 3. **仍然离线**？打开 **我的机器**，复制这台机器卡片上的命令，再运行一次。它会重新安装代理，并保留同一台机器，因此它的上架信息会自动恢复。
 
 代理连接后，原本离线的机器大约一分钟内就会显示为在线。
+
+## 我的机器在线，但无法出租
+
+租用者使用的是您机器上的 AI 模型，没有模型就没有可租用的内容。如果 GPUFlow 连续 10 分钟找不到模型，租用者看到的 GPU 就是离线状态，无法租用。您的 GPU 列表中，该上架信息下方会有提示，大约半小时后您还会收到邮件。只生成嵌入向量（embeddings）的模型不算，因为无法与它们聊天。
+
+打开**我的机器**，复制安装命令，并在那台电脑上再运行一次。它会更新代理、启动 Ollama 并下载一个模型。如果您用的是自己的服务器而不是 Ollama，请确认它正在运行并能列出模型。大约一分钟后，您的 GPU 会自动恢复可租用，上架信息保持不变。正在进行的租用不会中断。
 
 ## 安装错误
 
@@ -98,6 +104,15 @@ sudo systemctl daemon-reload
 <Tabs syncKey="os">
 <TabItem label="macOS">
 
+仅当您选择了在无人登录时也保持在线时，先运行：
+
+```bash
+sudo launchctl bootout system/app.gpuflow.agentd
+sudo rm /Library/LaunchDaemons/app.gpuflow.agentd.plist
+```
+
+然后，无论哪种情况：
+
 ```bash
 launchctl bootout gui/$(id -u)/app.gpuflow.agent
 rm ~/Library/LaunchAgents/app.gpuflow.agent.plist
@@ -106,6 +121,14 @@ rm -r ~/Library/Application\ Support/GPUFlow
 
 </TabItem>
 <TabItem label="Windows">
+
+仅当您选择了在无人登录时也保持在线时，先在以管理员身份打开的 PowerShell 中运行：
+
+```powershell
+Unregister-ScheduledTask GPUFlowAgent -Confirm:$false
+```
+
+然后，无论哪种情况：
 
 ```powershell
 Stop-Process -Name gpuflow-agent
