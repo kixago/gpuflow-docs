@@ -1,0 +1,136 @@
+---
+title: GPUFlow mit Continue verwenden
+description: Konfigurieren Sie die Continue-Erweiterung in VS Code oder JetBrains für eine gemietete GPU auf GPUFlow über die OpenAI-kompatible API. Feste Stundenabrechnung.
+sidebar:
+  label: Mit Continue verwenden
+  order: 6
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Wie füge ich GPUFlow zu Continue hinzu?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Öffnen Sie Ihre Continue-Datei config.yaml und fügen Sie einen Modelleintrag mit provider: openai, apiBase: https://gpuflow.app/v1, apiKey auf Ihren gfk_-Mietschlüssel und model auf den Modellnamen Ihrer gemieteten GPU hinzu."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Funktioniert GPUFlow mit Continue sowohl in VS Code als auch in JetBrains?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ja. Continue verwendet in VS Code und in JetBrains-IDEs dasselbe config.yaml-Format, sodass exakt dieselbe GPUFlow-Konfiguration in beiden funktioniert."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Kann ich GPUFlow in Continue für Chat und Inline-Bearbeitungen nutzen?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ja. Setzen Sie roles in config.yaml auf [chat, edit, apply], um Ihre gemietete GPU für den Seitenleisten-Chat, Inline-Bearbeitungen und das Anwenden von Diffs zu nutzen."
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+[Continue](https://www.continue.dev/) verbindet sich über den eingebauten `openai`-Anbieter sowohl in VS Code als auch in JetBrains-IDEs mit GPUFlow. Tragen Sie `https://gpuflow.app/v1` als `apiBase` ein, fügen Sie Ihren `gfk_`-Schlüssel hinzu und nutzen Sie Ihre gemietete GPU für Chat, Inline-Bearbeitungen und Diff-Apply zum festen Stundensatz.
+
+| Einstellung | Wert |
+| --- | --- |
+| `provider` | `openai` |
+| `apiBase` | `https://gpuflow.app/v1` |
+| `apiKey` | Ihr Mietschlüssel unter **Dashboard → Aktuelle Mieten** (beginnt mit `gfk_`) |
+| `model` | Das Modell auf Ihrer gemieteten GPU (zum Beispiel `qwen2.5-coder:14b` oder `qwen2.5:7b`) |
+
+## Continue in 60 Sekunden verbinden
+
+<Steps>
+
+1. **Mieten Sie eine aktive GPU** auf dem [GPUFlow-Marktplatz](https://gpuflow.app/de/marketplace) und kopieren Sie Ihren `gfk_…`-Schlüssel unter **Dashboard → Aktuelle Mieten**.
+2. **Prüfen Sie die Modell-ID**, die auf dieser GPU verfügbar ist:
+
+   ```bash
+   curl https://gpuflow.app/v1/models \
+     -H "Authorization: Bearer gfk_your_key"
+   ```
+
+3. **Öffnen Sie die Konfigurationsdatei von Continue** (klicken Sie auf das Zahnrad-Symbol in der Continue-Seitenleiste → **Open configuration file**).
+4. **Fügen Sie GPUFlow unter `models` hinzu:**
+
+</Steps>
+
+<Tabs>
+<TabItem label="config.yaml (aktuell)">
+
+```yaml
+name: Local Config
+version: 1.0.0
+schema: v1
+
+models:
+  - name: GPUFlow (Qwen 2.5 Coder 14B)
+    provider: openai
+    model: qwen2.5-coder:14b
+    apiBase: https://gpuflow.app/v1
+    apiKey: gfk_your_key
+    roles:
+      - chat
+      - edit
+      - apply
+```
+
+</TabItem>
+<TabItem label="config.json (älteres Format)">
+
+```json
+{
+  "models": [
+    {
+      "title": "GPUFlow (Qwen 2.5 Coder 14B)",
+      "provider": "openai",
+      "model": "qwen2.5-coder:14b",
+      "apiBase": "https://gpuflow.app/v1",
+      "apiKey": "gfk_your_key"
+    }
+  ]
+}
+```
+
+</TabItem>
+</Tabs>
+
+Speichern Sie die Datei, wählen Sie **GPUFlow** in der Modellauswahl von Continue und starten Sie den Chat oder Inline-Bearbeitungen (`Cmd/Ctrl + I`).
+
+## Warum stundenweise gemietete GPUs gut zu Continue passen
+
+Wenn Sie `@codebase`, `@files` oder mehrstufige Inline-Bearbeitungen in Continue nutzen, enthält jede Anfrage einen großen Kontextblock. Mit GPUFlow kostet Ihre Miete einen festen Stundensatz (sekundengenau abgerechnet, mit Erstattung ungenutzter Zeit beim Beenden) – keine unerwarteten Token-Rechnungen nach einer langen Coding-Sitzung. Siehe [Credits, Abrechnung und Erstattungen](/de/renters/billing/).
+
+## Häufig gestellte Fragen
+
+### Funktioniert das sowohl in JetBrains-IDEs als auch in VS Code?
+
+Ja. Continue nutzt in VS Code und in JetBrains (IntelliJ, PyCharm, WebStorm, GoLand, RustRover) dasselbe `config.yaml`-Schema.
+
+### Sollte ich `autocomplete` auf einer gemieteten Remote-GPU von GPUFlow aktivieren?
+
+Sie können `autocomplete` zu `roles` hinzufügen, beachten Sie jedoch, dass Tab-Autovervollständigung bei fast jedem Tastendruck ausgelöst wird. Für ein möglichst flüssiges Erlebnis (und um sicher im Anfragen-pro-Minute-Limit des Angebots zu bleiben) nutzen Sie GPUFlow am besten für `chat`, `edit` und `apply`.
+
+### Was passiert, wenn meine Miete abläuft?
+
+Der `gfk_`-Schlüssel funktioniert nicht mehr, sobald die Miete endet. Starten Sie eine neue Miete und ersetzen Sie `apiKey` (sowie `model`, falls Sie eine andere GPU gewählt haben) in `config.yaml`.
+
+<Aside type="caution" title="Ihre Prompts laufen auf dem privaten Rechner eines anderen">
+Code-Ausschnitte, die Sie über Continue senden, gehen über den Rechner des Anbieters. Halten Sie `.env`-Dateien, API-Geheimnisse und Zugangsdaten aus Prompts heraus.
+</Aside>
+
+Etwas funktioniert nicht? Lesen Sie [Ein Problem lösen](/de/renters/troubleshooting/) oder [Ihren API-Schlüssel verwenden](/de/renters/api-quickstart/).

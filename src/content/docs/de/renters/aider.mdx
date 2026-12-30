@@ -1,0 +1,132 @@
+---
+title: GPUFlow mit Aider verwenden
+description: Verbinden Sie Aider über OPENAI_API_BASE und Ihren gfk_-API-Schlüssel mit einer gemieteten GPU auf GPUFlow. Fester Stundensatz für KI-Pair-Programming im Terminal.
+sidebar:
+  label: Mit Aider verwenden
+  order: 5
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Wie verbinde ich Aider mit GPUFlow?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Setzen Sie OPENAI_API_BASE=https://gpuflow.app/v1 und OPENAI_API_KEY auf Ihren gfk_-Mietschlüssel und starten Sie Aider mit --model openai/<modellname>, zum Beispiel aider --model openai/qwen2.5-coder:14b."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Warum braucht Aider das Präfix openai/ vor dem Modellnamen?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Aider nutzt im Hintergrund LiteLLM zum Routing von Modellnamen. Das Präfix openai/ vor der Modell-ID weist Aider an, Anfragen über das OpenAI-Chat-Completions-Protokoll an Ihren eigenen Endpunkt OPENAI_API_BASE zu senden."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Ist Aider mit einer stundenweise gemieteten GPU günstiger als Token-APIs?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Bei intensiven Sitzungen über mehrere Dateien, in denen Aider bei jeder Änderung Repo-Maps und Diffs sendet, vermeidet ein fester GPUFlow-Stundensatz Token-Kosten. Sie zahlen nur für die aktive Mietzeit, sekundengenau abgerechnet."
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+Sie können [Aider](https://aider.chat/) über die OpenAI-kompatiblen Umgebungsvariablen mit jeder GPUFlow-Miete verbinden. Setzen Sie `OPENAI_API_BASE` auf `https://gpuflow.app/v1`, übergeben Sie Ihren `gfk_`-Schlüssel in `OPENAI_API_KEY` und stellen Sie dem Modellnamen `openai/` voran.
+
+| Einstellung | Wert |
+| --- | --- |
+| `OPENAI_API_BASE` | `https://gpuflow.app/v1` |
+| `OPENAI_API_KEY` | Ihr Mietschlüssel unter **Dashboard → Aktuelle Mieten** (beginnt mit `gfk_`) |
+| `--model` | `openai/<model-id>` (zum Beispiel `openai/qwen2.5-coder:14b`) |
+
+## Aider in 60 Sekunden verbinden
+
+<Steps>
+
+1. **Mieten Sie eine aktive GPU** auf dem [GPUFlow-Marktplatz](https://gpuflow.app/de/marketplace) und kopieren Sie Ihren `gfk_…`-Schlüssel unter **Dashboard → Aktuelle Mieten**.
+2. **Prüfen Sie den genauen Modellnamen** Ihrer Miete:
+
+   ```bash
+   curl https://gpuflow.app/v1/models \
+     -H "Authorization: Bearer gfk_your_key"
+   ```
+
+3. **Starten Sie Aider** mit dem Präfix `openai/` vor der Modell-`id`:
+
+</Steps>
+
+<Tabs>
+<TabItem label="Linux / macOS">
+
+```bash
+export OPENAI_API_BASE="https://gpuflow.app/v1"
+export OPENAI_API_KEY="gfk_your_key"
+aider --model openai/qwen2.5-coder:14b
+```
+
+</TabItem>
+<TabItem label="Windows (PowerShell)">
+
+```powershell
+$env:OPENAI_API_BASE = "https://gpuflow.app/v1"
+$env:OPENAI_API_KEY = "gfk_your_key"
+aider --model openai/qwen2.5-coder:14b
+```
+
+</TabItem>
+<TabItem label=".aider.conf.yml">
+
+Legen Sie diese Datei im Projektstamm oder in Ihrem Home-Verzeichnis an (committen Sie Ihren Schlüssel nicht in Git):
+
+```yaml
+openai-api-base: https://gpuflow.app/v1
+openai-api-key: gfk_your_key
+model: openai/qwen2.5-coder:14b
+```
+
+Danach starten Sie `aider` ohne zusätzliche Flags.
+
+</TabItem>
+</Tabs>
+
+## Tipps für bessere Ergebnisse mit Aider
+
+- **Verwenden Sie das Präfix `openai/`:** Ohne `openai/` lehnt Aider ein Ollama-Tag wie `qwen2.5-coder:14b` möglicherweise als unbekannten Anbieter ab.
+- **Halten Sie `/add` fokussiert:** Kleinere Open-Weight-Modelle (7B–14B) liefern die besten Ergebnisse, wenn Sie nur die 2–5 Dateien hinzufügen, die für die aktuelle Änderung relevant sind.
+- **Warnungen zu unbekannten Modellen ignorieren:** Wenn Aider warnt, dass die Token-Preise für `openai/qwen2.5-coder:14b` unbekannt sind, ist das normal – GPUFlow rechnet pro Stunde ab, nicht pro Token.
+
+## Empfohlene GPU-Größen für Aider
+
+| GPU-VRAM | Gute Modelle für Aider | Am besten geeignet für |
+| --- | --- | --- |
+| 8–12 GB | `qwen2.5-coder:7b`, `qwen2.5:7b` | Kleine Skripte, gezielte Anpassungen, Unit-Tests |
+| 16 GB | `qwen2.5-coder:14b`, `deepseek-r1:14b` | Features über mehrere Dateien und Refactoring |
+| 24 GB+ | `qwen2.5-coder:32b`, `deepseek-r1:32b` | Größere Repositories und komplexe Diffs |
+
+## Häufig gestellte Fragen
+
+### Warum braucht Aider das Präfix `openai/`?
+
+Aider leitet Anfragen über LiteLLM weiter. Das Präfix `openai/` vor der Modell-ID weist LiteLLM an, die Anfrage als OpenAI-kompatible Chat-Completion an `OPENAI_API_BASE` (`https://gpuflow.app/v1`) zu senden.
+
+### Kann ich die Abrechnung beenden, sobald ich mit dem Programmieren fertig bin?
+
+Ja. Beenden Sie die Miete unter **Dashboard → Aktuelle Mieten**, wenn Sie Aider schließen. GPUFlow rechnet sekundengenau ab (1 Minute Mindestdauer) und erstattet nicht genutzte gebuchte Credits sofort zurück. Siehe [Credits, Abrechnung und Erstattungen](/de/renters/billing/).
+
+<Aside type="caution" title="Ihre Prompts laufen auf dem privaten Rechner eines anderen">
+Dateien, die Sie in Aider hinzufügen, werden an die GPU des Anbieters gesendet. Halten Sie `.env`-Dateien, API-Schlüssel und vertrauliche Geheimnisse aus dem Chat-Kontext von Aider heraus (nutzen Sie `.aiderignore`).
+</Aside>
+
+Etwas funktioniert nicht? Lesen Sie [Ein Problem lösen](/de/renters/troubleshooting/) oder [Ihren API-Schlüssel verwenden](/de/renters/api-quickstart/).

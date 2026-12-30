@@ -1,0 +1,132 @@
+---
+title: Aider에서 GPUFlow 사용하기
+description: OPENAI_API_BASE와 gfk_ API 키로 GPUFlow에서 대여한 GPU에 Aider를 연결해 실행하세요. 터미널 AI 페어 프로그래밍을 고정 시간제 요금으로 이용할 수 있습니다.
+sidebar:
+  label: Aider에서 사용하기
+  order: 5
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Aider를 GPUFlow에 어떻게 연결하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "OPENAI_API_BASE=https://gpuflow.app/v1과 OPENAI_API_KEY에 gfk_ 대여 키를 설정한 다음, aider --model openai/qwen2.5-coder:14b처럼 --model openai/<모델-이름> 옵션으로 aider를 실행하세요."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Aider에서 모델 이름 앞에 openai/ 접두사가 필요한 이유는 무엇인가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Aider는 내부적으로 LiteLLM을 사용해 모델 이름을 라우팅합니다. 모델 ID 앞에 openai/를 붙이면 Aider가 OpenAI 채팅 완료 프로토콜을 사용해 사용자 지정 OPENAI_API_BASE 엔드포인트로 요청을 보냅니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Aider는 토큰당 과금 API보다 시간제 GPU가 더 저렴한가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Aider가 편집할 때마다 저장소 맵과 diff를 보내는 여러 파일 작업에서는 고정 시간제 GPUFlow 대여를 쓰면 토큰당 요금을 피할 수 있습니다. 대여가 활성화된 시간만큼만 초 단위로 요금을 냅니다."
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+OpenAI 호환 환경 변수를 사용하면 [Aider](https://aider.chat/)를 어떤 GPUFlow 대여에도 연결할 수 있습니다. `OPENAI_API_BASE`를 `https://gpuflow.app/v1`로 설정하고, `OPENAI_API_KEY`에 `gfk_` 키를 넣고, 모델 이름 앞에 `openai/`를 붙이세요.
+
+| 설정 | 값 |
+| --- | --- |
+| `OPENAI_API_BASE` | `https://gpuflow.app/v1` |
+| `OPENAI_API_KEY` | **대시보드 → 현재 대여**의 대여 키(`gfk_`로 시작) |
+| `--model` | `openai/<model-id>`(예: `openai/qwen2.5-coder:14b`) |
+
+## 60초 만에 Aider 연결하기
+
+<Steps>
+
+1. **[GPUFlow 마켓플레이스](https://gpuflow.app/ko/marketplace)에서 온라인 GPU를 대여**하고 **대시보드 → 현재 대여**에서 `gfk_…` 키를 복사합니다.
+2. **대여한 GPU의 정확한 모델 이름을 확인합니다:**
+
+   ```bash
+   curl https://gpuflow.app/v1/models \
+     -H "Authorization: Bearer gfk_your_key"
+   ```
+
+3. **모델 `id` 앞에 `openai/` 접두사를 붙여 Aider를 실행합니다:**
+
+</Steps>
+
+<Tabs>
+<TabItem label="Linux / macOS">
+
+```bash
+export OPENAI_API_BASE="https://gpuflow.app/v1"
+export OPENAI_API_KEY="gfk_your_key"
+aider --model openai/qwen2.5-coder:14b
+```
+
+</TabItem>
+<TabItem label="Windows (PowerShell)">
+
+```powershell
+$env:OPENAI_API_BASE = "https://gpuflow.app/v1"
+$env:OPENAI_API_KEY = "gfk_your_key"
+aider --model openai/qwen2.5-coder:14b
+```
+
+</TabItem>
+<TabItem label=".aider.conf.yml">
+
+프로젝트 루트나 홈 디렉터리에 넣으세요(키를 git에 커밋하지 마세요).
+
+```yaml
+openai-api-base: https://gpuflow.app/v1
+openai-api-key: gfk_your_key
+model: openai/qwen2.5-coder:14b
+```
+
+그다음 추가 플래그 없이 `aider`를 실행하면 됩니다.
+
+</TabItem>
+</Tabs>
+
+## Aider에서 더 좋은 결과를 얻는 팁
+
+- **`openai/` 접두사 사용하기:** `openai/`가 없으면 Aider가 `qwen2.5-coder:14b` 같은 Ollama 태그를 알 수 없는 공급자로 거부할 수 있습니다.
+- **`/add`는 필요한 파일만 추가하기:** 작은 오픈 웨이트 모델(7B~14B)은 현재 변경과 관련된 파일 2~5개만 추가할 때 가장 잘 작동합니다.
+- **알 수 없는 모델 경고 무시하기:** Aider가 `openai/qwen2.5-coder:14b`의 토큰 단가를 모른다고 경고해도 정상입니다. GPUFlow는 토큰이 아니라 시간 단위로 과금합니다.
+
+## Aider에 추천하는 GPU 크기
+
+| GPU VRAM | Aider에 좋은 모델 | 적합한 작업 |
+| --- | --- | --- |
+| 8–12 GB | `qwen2.5-coder:7b`, `qwen2.5:7b` | 작은 스크립트, 부분 수정, 단위 테스트 |
+| 16 GB | `qwen2.5-coder:14b`, `deepseek-r1:14b` | 여러 파일 기능 개발 및 리팩터링 |
+| 24 GB+ | `qwen2.5-coder:32b`, `deepseek-r1:32b` | 큰 저장소와 복잡한 diff |
+
+## 자주 묻는 질문
+
+### Aider에서 왜 `openai/` 접두사가 필요한가요?
+
+Aider는 LiteLLM을 통해 요청을 라우팅합니다. 모델 ID 앞에 `openai/`를 붙이면 LiteLLM이 요청을 OpenAI 호환 채팅 완료 요청으로 `OPENAI_API_BASE`(`https://gpuflow.app/v1`)에 보냅니다.
+
+### 코딩이 끝나자마자 과금을 멈출 수 있나요?
+
+네. Aider를 닫고 **대시보드 → 현재 대여**에서 대여를 종료하세요. GPUFlow는 초 단위로 요금을 계산하며(최소 1분), 쓰지 않은 예약 크레딧은 즉시 돌려줍니다. [크레딧, 결제, 환불](/ko/renters/billing/)을 참고하세요.
+
+<Aside type="caution" title="프롬프트는 다른 사람의 컴퓨터에서 실행됩니다">
+Aider에 추가한 파일은 제공자의 GPU로 전송됩니다. `.env` 파일, API 키, 사내 기밀 정보는 Aider 채팅 컨텍스트에 넣지 마세요(`.aiderignore` 사용).
+</Aside>
+
+잘 안 되나요? [문제 해결](/ko/renters/troubleshooting/) 또는 [API 빠른 시작](/ko/renters/api-quickstart/)을 참고하세요.

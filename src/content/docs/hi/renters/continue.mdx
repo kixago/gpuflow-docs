@@ -1,0 +1,136 @@
+---
+title: Continue के साथ GPUFlow इस्तेमाल करें
+description: VS Code या JetBrains में Continue एक्सटेंशन को OpenAI-संगत API के ज़रिये GPUFlow पर किराये के GPU से जोड़ें। तय प्रति-घंटा बिलिंग।
+sidebar:
+  label: Continue के साथ इस्तेमाल करें
+  order: 6
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "मैं Continue में GPUFlow कैसे जोड़ूँ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "अपनी Continue config.yaml फ़ाइल खोलें और उसमें एक मॉडल एंट्री जोड़ें जिसमें provider: openai, apiBase: https://gpuflow.app/v1, apiKey में आपकी gfk_ किराया कुंजी और model में किराये के GPU पर चल रहे मॉडल का नाम हो।"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "क्या GPUFlow, VS Code और JetBrains दोनों में Continue के साथ काम करता है?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "हाँ। Continue, VS Code और JetBrains IDE दोनों में एक ही config.yaml प्रारूप इस्तेमाल करता है, इसलिए बिल्कुल वही GPUFlow कॉन्फ़िगरेशन दोनों जगह काम करता है।"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "क्या मैं Continue चैट और इनलाइन संपादन के लिए GPUFlow इस्तेमाल कर सकता हूँ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "हाँ। साइडबार चैट, इनलाइन संपादन और diff लागू करने के लिए अपने किराये के GPU का इस्तेमाल करने हेतु config.yaml में roles को [chat, edit, apply] पर सेट करें।"
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+[Continue](https://www.continue.dev/) VS Code और JetBrains IDE दोनों में अपने इनबिल्ट `openai` प्रोवाइडर के ज़रिये GPUFlow से जुड़ता है। `apiBase` में `https://gpuflow.app/v1` डालें, अपनी `gfk_` कुंजी पेस्ट करें और तय प्रति-घंटा दर पर चैट, इनलाइन संपादन और diff लागू करने के लिए अपने किराये के GPU का इस्तेमाल करें।
+
+| सेटिंग | मान |
+| --- | --- |
+| `provider` | `openai` |
+| `apiBase` | `https://gpuflow.app/v1` |
+| `apiKey` | **डैशबोर्ड → वर्तमान किराये** से आपकी किराया कुंजी (`gfk_` से शुरू होती है) |
+| `model` | आपके किराये के GPU पर मौजूद मॉडल (जैसे `qwen2.5-coder:14b` या `qwen2.5:7b`) |
+
+## 60 सेकंड में Continue जोड़ें
+
+<Steps>
+
+1. [GPUFlow मार्केटप्लेस](https://gpuflow.app/hi/marketplace) पर एक **ऑनलाइन GPU किराये पर लें** और **डैशबोर्ड → वर्तमान किराये** से अपनी `gfk_…` कुंजी कॉपी करें।
+2. उस GPU पर उपलब्ध **मॉडल ID की पुष्टि करें**:
+
+   ```bash
+   curl https://gpuflow.app/v1/models \
+     -H "Authorization: Bearer gfk_your_key"
+   ```
+
+3. **Continue की कॉन्फ़िग फ़ाइल खोलें** (Continue साइडबार में गियर आइकन पर क्लिक करें → **Open configuration file**)।
+4. **`models` के नीचे GPUFlow जोड़ें:**
+
+</Steps>
+
+<Tabs>
+<TabItem label="config.yaml (वर्तमान)">
+
+```yaml
+name: Local Config
+version: 1.0.0
+schema: v1
+
+models:
+  - name: GPUFlow (Qwen 2.5 Coder 14B)
+    provider: openai
+    model: qwen2.5-coder:14b
+    apiBase: https://gpuflow.app/v1
+    apiKey: gfk_your_key
+    roles:
+      - chat
+      - edit
+      - apply
+```
+
+</TabItem>
+<TabItem label="config.json (पुराना)">
+
+```json
+{
+  "models": [
+    {
+      "title": "GPUFlow (Qwen 2.5 Coder 14B)",
+      "provider": "openai",
+      "model": "qwen2.5-coder:14b",
+      "apiBase": "https://gpuflow.app/v1",
+      "apiKey": "gfk_your_key"
+    }
+  ]
+}
+```
+
+</TabItem>
+</Tabs>
+
+फ़ाइल सहेजें, Continue के मॉडल पिकर में **GPUFlow** चुनें और चैट करना या इनलाइन संपादन (`Cmd/Ctrl + I`) चलाना शुरू करें।
+
+## Continue के साथ प्रति-घंटा GPU क्यों बढ़िया काम करते हैं
+
+जब आप Continue में `@codebase`, `@files` या कई चरणों वाले इनलाइन संपादन का इस्तेमाल करते हैं, तो हर अनुरोध में काफी बड़ा संदर्भ जाता है। GPUFlow के साथ आपके किराये की दर प्रति घंटे तय होती है (बिल सेकंड के हिसाब से बनता है और रोकने पर बचा समय लौट आता है)—लंबे कोडिंग सत्र के बाद अचानक बड़े टोकन बिल का कोई डर नहीं। [क्रेडिट, बिलिंग और रिफ़ंड](/hi/renters/billing/) देखें।
+
+## अक्सर पूछे जाने वाले सवाल
+
+### क्या यह VS Code के साथ-साथ JetBrains IDE में भी काम करता है?
+
+हाँ। Continue, VS Code और JetBrains (IntelliJ, PyCharm, WebStorm, GoLand, RustRover) में एक ही `config.yaml` स्कीमा इस्तेमाल करता है।
+
+### क्या मुझे रिमोट GPUFlow किराये पर `autocomplete` चालू करना चाहिए?
+
+आप `roles` में `autocomplete` जोड़ सकते हैं, लेकिन ध्यान रखें कि टैब-ऑटोकम्प्लीट लगभग हर की-स्ट्रोक पर अनुरोध भेजता है। सबसे सहज अनुभव (और लिस्टिंग की प्रति-मिनट अनुरोध सीमा के भीतर रहने) के लिए GPUFlow को `chat`, `edit` और `apply` के लिए इस्तेमाल करें।
+
+### मेरा किराया खत्म होने पर क्या होता है?
+
+किराया खत्म होते ही `gfk_` कुंजी काम करना बंद कर देती है। नया किराया शुरू करें और `config.yaml` में `apiKey` (और अगर दूसरा GPU चुना हो तो `model`) बदल दें।
+
+<Aside type="caution" title="आपके प्रॉम्प्ट किसी दूसरे व्यक्ति के कंप्यूटर पर चलते हैं">
+Continue के ज़रिये भेजे गए कोड के हिस्से प्रदाता की मशीन से होकर जाते हैं। `.env` फ़ाइलें, API सीक्रेट और क्रेडेंशियल को प्रॉम्प्ट से बाहर रखें।
+</Aside>
+
+कुछ काम नहीं कर रहा? [समस्या ठीक करें](/hi/renters/troubleshooting/) या [अपनी API कुंजी इस्तेमाल करें](/hi/renters/api-quickstart/) देखें।

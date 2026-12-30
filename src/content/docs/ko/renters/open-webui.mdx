@@ -1,0 +1,110 @@
+---
+title: Open WebUI에서 GPUFlow 사용하기
+description: Open WebUI를 OpenAI 호환 API 백엔드로 GPUFlow 대여 GPU에 연결하세요. 로컬 GPU 없이도 고정 시간제 요금으로 이용할 수 있습니다.
+sidebar:
+  label: Open WebUI에서 사용하기
+  order: 7
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "GPUFlow를 쓰면 로컬 GPU 없이도 Open WebUI를 실행할 수 있나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "네. 가벼운 노트북, VPS, 홈랩 서버 어디서든 Open WebUI를 실행하고 GPUFlow를 OpenAI API 연결(URL: https://gpuflow.app/v1, 키: gfk_ 대여 키)로 추가하세요. 모든 모델 추론은 대여한 GPU에서 실행됩니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Open WebUI의 어디에 GPUFlow URL과 API 키를 입력하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Open WebUI에서 Admin Panel, Settings, Connections 순서로 엽니다. OpenAI API 아래에서 URL에 https://gpuflow.app/v1을 추가하고 gfk_ 키를 붙여 넣은 뒤 Save를 클릭하세요."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Open WebUI가 대여한 GPU의 모델을 자동으로 감지하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "네. Open WebUI가 gfk_ 키로 GET https://gpuflow.app/v1/models를 호출해 해당 대여에서 쓸 수 있는 모든 모델을 모델 선택 드롭다운에 자동으로 채워 줍니다."
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+[Open WebUI](https://docs.openwebui.com/)는 가벼운 머신 어디서나 완전한 ChatGPT 스타일 인터페이스(채팅 기록, RAG, 시스템 프롬프트, 웹 검색)를 제공하고, GPU 백엔드는 GPUFlow가 담당합니다. GPUFlow를 **OpenAI API** 연결로 추가하면 Open WebUI가 대여 중인 GPU의 모델을 자동으로 불러옵니다.
+
+| 설정 | 값 |
+| --- | --- |
+| 연결 유형 | `OpenAI API` |
+| URL (`OPENAI_API_BASE_URL`) | `https://gpuflow.app/v1` |
+| API 키 (`OPENAI_API_KEY`) | **대시보드 → 현재 대여**의 대여 키(`gfk_`로 시작) |
+
+## 60초 만에 Open WebUI 연결하기
+
+<Tabs>
+<TabItem label="Open WebUI 대시보드에서">
+
+<Steps>
+
+1. **[GPUFlow 마켓플레이스](https://gpuflow.app/ko/marketplace)에서 온라인 GPU를 대여**하고 **대시보드 → 현재 대여**에서 `gfk_…` 키를 복사합니다.
+2. Open WebUI 왼쪽 아래의 아바타를 클릭하고 **Admin Panel → Settings → Connections**를 엽니다.
+3. **OpenAI API** 아래에서 **+**를 클릭해 연결을 추가합니다.
+   - **URL:** `https://gpuflow.app/v1`
+   - **API Key:** `gfk_…` 키 붙여 넣기
+4. **확인(새로고침)** 아이콘을 클릭해 Open WebUI가 `/v1/models`에 닿는지 확인한 뒤 **Save**를 클릭합니다.
+5. **New Chat**을 시작하고 왼쪽 위 모델 선택기에서 대여한 GPU의 모델을 고릅니다.
+
+</Steps>
+
+</TabItem>
+<TabItem label="Docker (환경 변수)">
+
+GPUFlow 대여에 미리 연결된 상태로 Open WebUI를 시작합니다.
+
+```bash
+docker run -d -p 3000:8080 \
+  -e OPENAI_API_BASE_URL=https://gpuflow.app/v1 \
+  -e OPENAI_API_KEY=gfk_your_key \
+  -v open-webui:/app/backend/data \
+  --name open-webui \
+  ghcr.io/open-webui/open-webui:main
+```
+
+`http://localhost:3000`을 열어 로컬 관리자 계정을 만들고 대여한 GPU의 모델을 선택하세요.
+
+</TabItem>
+</Tabs>
+
+## 알아 두면 좋은 점
+
+- **자동 모델 감지:** 모델 이름을 직접 입력할 필요가 없습니다. Open WebUI가 `https://gpuflow.app/v1/models`에서 자동으로 가져옵니다.
+- **대여가 바뀌어도 채팅 기록 유지:** Open WebUI는 대화를 자체 로컬 볼륨에 저장하므로, GPUFlow 대여를 끝내고 나중에 새 `gfk_` 키를 붙여 넣어도 전체 대화 기록이 그대로 유지됩니다.
+- **고정 시간제 비용:** 긴 리서치 채팅, 문서 요약, 또는 작업 시간 동안 소규모 팀이 대여 GPU 한 대를 함께 쓰는 용도에 잘 맞습니다. 초 단위로 청구되며 종료 시 쓰지 않은 시간은 환불됩니다. [크레딧, 결제, 환불](/ko/renters/billing/)을 참고하세요.
+
+## 자주 묻는 질문
+
+### 저장했는데도 모델이 나타나지 않는 이유는 무엇인가요?
+
+URL이 `/v1`으로 끝나는지(`https://gpuflow.app`가 아니라 `https://gpuflow.app/v1`), 그리고 **대시보드 → 현재 대여**에서 대여가 아직 활성 상태인지 확인하세요. 연결 옆의 새로고침 아이콘을 클릭해 `/v1/models`를 다시 불러오세요.
+
+### Ollama 연결 설정으로 Open WebUI를 연결할 수도 있나요?
+
+Ollama 연결이 아니라 **OpenAI API** 연결을 사용하세요. GPUFlow는 `gfk_` 베어러 토큰으로 인증하는 OpenAI 호환 API(`/v1/models` 및 `/v1/chat/completions`)를 제공합니다.
+
+<Aside type="caution" title="프롬프트는 다른 사람의 컴퓨터에서 실행됩니다">
+모델로 보내는 프롬프트와 업로드한 문서는 제공자의 머신을 거칩니다. 기밀 파일, 비밀번호, 개인 키는 대여 GPU에 업로드하지 마세요.
+</Aside>
+
+잘 안 되나요? [문제 해결](/ko/renters/troubleshooting/) 또는 [API 빠른 시작](/ko/renters/api-quickstart/)을 참고하세요.

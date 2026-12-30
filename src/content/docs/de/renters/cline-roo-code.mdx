@@ -1,0 +1,119 @@
+---
+title: GPUFlow mit Cline und Roo Code verwenden
+description: Verbinden Sie Cline oder Roo Code in VS Code über die OpenAI-kompatible API mit einer gemieteten GPU auf GPUFlow. Fester Stundensatz ohne Abrechnung pro Token.
+sidebar:
+  label: Mit Cline & Roo Code verwenden
+  order: 4
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Funktionieren Cline oder Roo Code mit GPUFlow?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ja. Sowohl Cline als auch Roo Code unterstützen jede OpenAI-kompatible API. Wählen Sie OpenAI Compatible als Anbieter, tragen Sie https://gpuflow.app/v1 als Base URL ein, fügen Sie Ihren gfk_-API-Schlüssel hinzu und geben Sie den Modellnamen ein, der auf Ihrer gemieteten GPU läuft."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Warum eine stundenweise gemietete GPU statt Token-APIs für Cline oder Roo Code nutzen?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Agentische Coding-Erweiterungen senden bei jedem Schritt Ihren Repository-Kontext, Tool-Definitionen und Diff-Verläufe erneut mit. Token-APIs berechnen diese wiederholten Eingabe-Tokens bei jedem Schritt, während eine GPUFlow-Miete sekundengenau zu einem festen Stundensatz abgerechnet wird – unabhängig davon, wie viele Tokens Sie senden."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Welche GPU und welches Modell sollte ich für Cline oder Roo Code mieten?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Für Programmieraufgaben empfiehlt sich eine GPU mit 16 GB oder 24 GB VRAM und einem tool-fähigen Coding-Modell wie qwen2.5-coder:14b, qwen2.5-coder:32b oder qwen3.5. Kleinere 7B- bis 8B-Modelle laufen auf Karten mit 8–12 GB für einfachere Anpassungen."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Was passiert, wenn meine GPUFlow-Miete endet?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ihr gfk_-API-Schlüssel läuft ab, sobald die Miete endet, und nicht genutzte gebuchte Zeit wird automatisch Ihrem Credit-Guthaben erstattet. Starten Sie eine neue Miete und fügen Sie den neuen Schlüssel in den Einstellungen von Cline oder Roo Code ein, um weiterzuarbeiten."
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+Cline und Roo Code funktionieren beide direkt mit GPUFlow über die Anbieter-Einstellung **OpenAI Compatible**. Sie mieten stundenweise eine GPU auf [gpuflow.app](https://gpuflow.app/de/marketplace), fügen drei Werte in VS Code ein und führen beliebig viele Coding-Schritte ohne Abrechnung pro Token aus.
+
+| Einstellung | Wert |
+| --- | --- |
+| API Provider | `OpenAI Compatible` |
+| Base URL | `https://gpuflow.app/v1` |
+| API Key | Ihr Mietschlüssel unter **Dashboard → Aktuelle Mieten** (beginnt mit `gfk_`) |
+| Model ID | Das Modell auf Ihrer gemieteten GPU (zum Beispiel `qwen2.5-coder:14b` oder `qwen2.5:7b`) |
+
+## Cline oder Roo Code in 60 Sekunden einrichten
+
+<Steps>
+
+1. **Mieten Sie eine GPU auf GPUFlow.** Wählen Sie eine aktive GPU auf dem [Marktplatz](https://gpuflow.app/de/marketplace) mit dem gewünschten Modell (prüfen Sie vor dem Start die geladenen Modelle im Angebot). Kopieren Sie Ihren `gfk_…`-Schlüssel unter **Dashboard → Aktuelle Mieten**.
+2. **Prüfen Sie den genauen Modellnamen.** Wenn Sie sich beim Tag nicht sicher sind, fragen Sie einmal `/v1/models` ab:
+
+   ```bash
+   curl https://gpuflow.app/v1/models \
+     -H "Authorization: Bearer gfk_your_key"
+   ```
+
+3. **Öffnen Sie die Einstellungen von Cline oder Roo Code in VS Code.** Klicken Sie auf das Zahnrad-Symbol in der Seitenleiste von Cline oder Roo Code.
+4. **Wählen Sie `OpenAI Compatible`** im Dropdown **API Provider**.
+5. **Tragen Sie die Verbindungsdaten ein:**
+   - **Base URL:** `https://gpuflow.app/v1`
+   - **API Key:** Ihren `gfk_…`-Schlüssel einfügen
+   - **Model ID:** die genaue Modell-`id` aus Schritt 2 einfügen (zum Beispiel `qwen2.5-coder:14b`)
+6. **Speichern und Prompt senden.** Die Antworten werden direkt von Ihrer gemieteten GPU gestreamt.
+
+</Steps>
+
+## Empfohlene GPU-Größen für agentisches Programmieren
+
+Coding-Agenten senden lange System-Prompts, Dateiinhalte und mehrstufige Diffs. Mehr VRAM erlaubt stärkere Modelle mit größerem Kontextfenster.
+
+| GPU-VRAM | Empfehlenswerte Modelle | Am besten geeignet für |
+| --- | --- | --- |
+| 8–12 GB (RTX 3060, RTX 4070) | `qwen2.5:7b`, `qwen2.5-coder:7b` | Schnelle Änderungen, Refactoring einzelner Dateien, Docstrings |
+| 16 GB (RTX 4080, RTX 5060 Ti 16GB, Apple M4 16GB) | `qwen2.5-coder:14b`, `deepseek-r1:14b` | Änderungen über mehrere Dateien, Tests schreiben, tägliche Entwicklung |
+| 24 GB+ (RTX 3090, RTX 4090, RTX 5090, M4/M5 Max) | `qwen2.5-coder:32b`, `deepseek-r1:32b` | Komplexe Refactorings, größere Kontextfenster |
+
+## Warum sich Stundenabrechnung für Cline und Roo Code lohnt
+
+Agentische Editoren senden den Gesprächsverlauf, Tool-Schemas und geöffnete Dateien bei jeder einzelnen Iteration erneut mit. Ein Refactoring über 20 Schritte verbraucht bei einer Token-API schnell hunderttausende Eingabe-Tokens.
+
+Auf GPUFlow zahlen Sie einen festen Stundensatz (sekundengenau abgerechnet, wobei nicht genutzte gebuchte Zeit beim Beenden automatisch erstattet wird). Ob Sie 5 oder 200 Prompts in einer Stunde senden, der Preis bleibt gleich. Weitere Informationen finden Sie unter [Credits, Abrechnung und Erstattungen](/de/renters/billing/).
+
+## Häufig gestellte Fragen
+
+### Funktionieren Cline oder Roo Code mit GPUFlow?
+
+Ja. Beide Erweiterungen bieten den Anbieter **OpenAI Compatible**. Tragen Sie `https://gpuflow.app/v1` als Base URL ein, fügen Sie Ihren `gfk_`-Schlüssel ein und geben Sie die Modell-ID ein, die auf Ihrer gemieteten GPU läuft.
+
+### Was passiert, wenn die GPU in einer langen Schleife ein Ratenlimit erreicht?
+
+Jedes Angebot legt ein Limit für Anfragen pro Minute und gleichzeitige Anfragen fest. Sendet Cline oder Roo Code parallele Anfragen schneller als erlaubt, antwortet GPUFlow mit `429` und die Erweiterung versucht es automatisch erneut.
+
+### Was passiert, wenn meine Miete endet?
+
+Ihr `gfk_`-Schlüssel funktioniert ab dem Ende der Miete nicht mehr, und nicht genutzte gebuchte Zeit wird Ihren Credits gutgeschrieben. Um weiterzuarbeiten, verlängern Sie die Miete vor Ablauf oder starten Sie eine neue Miete und aktualisieren Sie den API-Schlüssel in VS Code.
+
+<Aside type="caution" title="Ihre Prompts laufen auf dem privaten Rechner eines anderen">
+Das Modell läuft auf dem Rechner des Anbieters, sodass Ihre Prompts, Code-Ausschnitte und Antworten über diesen Rechner gehen. Senden Sie niemals `.env`-Dateien, Produktions-Zugangsdaten oder private Schlüssel über eine gemietete GPU.
+</Aside>
+
+Probleme bei der Verbindung? Lesen Sie [Ein Problem lösen](/de/renters/troubleshooting/) oder [Ihren API-Schlüssel verwenden](/de/renters/api-quickstart/).

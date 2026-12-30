@@ -1,0 +1,132 @@
+---
+title: שימוש ב-GPUFlow עם Aider
+description: הריצו את Aider מול GPU מושכר ב-GPUFlow באמצעות OPENAI_API_BASE ומפתח ה-gfk_ שלכם. תמחור שעתי קבוע לתכנות בזוגות עם AI בטרמינל.
+sidebar:
+  label: שימוש עם Aider
+  order: 5
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "איך מחברים את Aider ל-GPUFlow?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "הגדירו OPENAI_API_BASE=https://gpuflow.app/v1 ו-OPENAI_API_KEY למפתח ההשכרה שלכם שמתחיל ב-gfk_, ואז הריצו את aider עם --model openai/<model-name>, למשל aider --model openai/qwen2.5-coder:14b."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "למה Aider צריך את הקידומת openai/ לפני שם המודל?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Aider משתמש ב-LiteLLM מתחת למכסה המנוע כדי לנתב שמות מודלים. הוספת הקידומת openai/ לפני מזהה המודל אומרת ל-Aider לשלוח את הבקשות לנקודת הקצה המותאמת OPENAI_API_BASE באמצעות פרוטוקול השלמות הצ'אט של OpenAI."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "האם Aider זול יותר על GPU שעתי מאשר ב-API לפי טוקנים?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "בסשנים אינטנסיביים של קידוד מרובה קבצים, שבהם Aider שולח מפות מאגר ו-diffs בכל עריכה, השכרה שעתית קבועה ב-GPUFlow חוסכת חיובים לפי טוקן. אתם משלמים רק על הזמן שההשכרה פעילה, בחיוב לפי שנייה."
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+אפשר להפנות את [Aider](https://aider.chat/) לכל השכרה ב-GPUFlow באמצעות משתני הסביבה תואמי OpenAI שלו. הגדירו את `OPENAI_API_BASE` ל-`https://gpuflow.app/v1`, העבירו את מפתח ה-`gfk_` שלכם ב-`OPENAI_API_KEY`, והוסיפו את הקידומת `openai/` לפני שם המודל.
+
+| הגדרה | ערך |
+| --- | --- |
+| `OPENAI_API_BASE` | `https://gpuflow.app/v1` |
+| `OPENAI_API_KEY` | מפתח ההשכרה שלכם מתוך **לוח מחוונים ← השכרות נוכחיות** (מתחיל ב-`gfk_`) |
+| `--model` | `openai/<model-id>` (למשל `openai/qwen2.5-coder:14b`) |
+
+## חיבור Aider תוך 60 שניות
+
+<Steps>
+
+1. **שכרו GPU מחובר** ב[זירת השוק של GPUFlow](https://gpuflow.app/he/marketplace) והעתיקו את מפתח ה-`gfk_…` שלכם מתוך **לוח מחוונים ← השכרות נוכחיות**.
+2. **בדקו את שם המודל המדויק** בהשכרה שלכם:
+
+   ```bash
+   curl https://gpuflow.app/v1/models \
+     -H "Authorization: Bearer gfk_your_key"
+   ```
+
+3. **הפעילו את Aider** עם הקידומת `openai/` לפני ה-`id` של המודל:
+
+</Steps>
+
+<Tabs>
+<TabItem label="Linux / macOS">
+
+```bash
+export OPENAI_API_BASE="https://gpuflow.app/v1"
+export OPENAI_API_KEY="gfk_your_key"
+aider --model openai/qwen2.5-coder:14b
+```
+
+</TabItem>
+<TabItem label="Windows (PowerShell)">
+
+```powershell
+$env:OPENAI_API_BASE = "https://gpuflow.app/v1"
+$env:OPENAI_API_KEY = "gfk_your_key"
+aider --model openai/qwen2.5-coder:14b
+```
+
+</TabItem>
+<TabItem label=".aider.conf.yml">
+
+שימו את הקובץ בשורש הפרויקט או בתיקיית הבית (אל תעלו את המפתח ל-git):
+
+```yaml
+openai-api-base: https://gpuflow.app/v1
+openai-api-key: gfk_your_key
+model: openai/qwen2.5-coder:14b
+```
+
+אחרי כן הריצו `aider` בלי דגלים נוספים.
+
+</TabItem>
+</Tabs>
+
+## טיפים לתוצאות טובות יותר עם Aider
+
+- **השתמשו בקידומת `openai/`:** בלי `openai/`, Aider עלול לדחות תגית Ollama כמו `qwen2.5-coder:14b` בתור ספק לא מוכר.
+- **שמרו על `/add` ממוקד:** מודלים קטנים יותר עם משקלים פתוחים (7B–14B) עובדים הכי טוב כשמוסיפים רק את 2–5 הקבצים הרלוונטיים לשינוי הנוכחי.
+- **התעלמו מאזהרות על מודל לא מוכר:** אם Aider מזהיר שהוא לא מכיר את תמחור הטוקנים של `openai/qwen2.5-coder:14b`, זה תקין לגמרי — GPUFlow מחייב לפי שעה, לא לפי טוקן.
+
+## גדלי GPU מומלצים עבור Aider
+
+| נפח VRAM ב-GPU | מודלים טובים ל-Aider | מתאים במיוחד ל- |
+| --- | --- | --- |
+| 8–12 GB | `qwen2.5-coder:7b`, `qwen2.5:7b` | סקריפטים קטנים, עריכות ממוקדות, בדיקות יחידה |
+| 16 GB | `qwen2.5-coder:14b`, `deepseek-r1:14b` | פיתוח פיצ'רים במספר קבצים ורפקטורינג |
+| 24 GB+ | `qwen2.5-coder:32b`, `deepseek-r1:32b` | מאגרים גדולים יותר ושינויים מורכבים |
+
+## שאלות נפוצות
+
+### למה Aider צריך את הקידומת `openai/`?
+
+Aider מנתב בקשות דרך LiteLLM. הוספת הקידומת `openai/` לפני מזהה המודל אומרת ל-LiteLLM לשלוח את הבקשה אל `OPENAI_API_BASE` (`https://gpuflow.app/v1`) כהשלמת צ'אט תואמת OpenAI.
+
+### האם אפשר להפסיק לשלם מיד כשמסיימים לקודד?
+
+כן. סיימו את ההשכרה מתוך **לוח מחוונים ← השכרות נוכחיות** כשאתם סוגרים את Aider. GPUFlow מחייב לפי שנייה (מינימום דקה אחת) ומחזיר מיד כל קרדיט שהוזמן ולא נוצל. ראו [קרדיטים, חיובים והחזרים](/he/renters/billing/).
+
+<Aside type="caution" title="הפרומפטים שלכם רצים על המחשב של מישהו אחר">
+קבצים שאתם מוסיפים ל-Aider נשלחים ל-GPU של הספק. השאירו קובצי `.env`, מפתחות API וסודות עסקיים מחוץ להקשר הצ'אט של Aider (השתמשו ב-`.aiderignore`).
+</Aside>
+
+משהו לא עובד? ראו [פתרון בעיות](/he/renters/troubleshooting/) או את המדריך [שימוש במפתח ה-API](/he/renters/api-quickstart/).

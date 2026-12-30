@@ -1,0 +1,136 @@
+---
+title: 在 Continue 中使用 GPUFlow
+description: 在 VS Code 或 JetBrains 中設定 Continue 擴充功能，透過相容 OpenAI 的 API 使用 GPUFlow 上租用的 GPU。固定每小時費率。
+sidebar:
+  label: 在 Continue 中使用
+  order: 6
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "如何在 Continue 中加入 GPUFlow？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "開啟 Continue 的 config.yaml，新增一個模型項目，將 provider 設為 openai、apiBase 設為 https://gpuflow.app/v1、apiKey 設為您的 gfk_ 租用金鑰，並將 model 設為您租用的 GPU 上執行的模型名稱。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "GPUFlow 在 VS Code 和 JetBrains 的 Continue 中都能使用嗎？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "可以。Continue 在 VS Code 與 JetBrains IDE 中使用相同的 config.yaml 格式，因此完全相同的 GPUFlow 設定兩邊都適用。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "我可以用 GPUFlow 進行 Continue 聊天與行內編輯嗎？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "可以。在 config.yaml 中將 roles 設為 [chat, edit, apply]，就能使用租用的 GPU 進行側邊欄聊天、行內編輯與套用差異。"
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+[Continue](https://www.continue.dev/) 可在 VS Code 與 JetBrains IDE 中透過內建的 `openai` 供應商連接 GPUFlow。將 `apiBase` 指向 `https://gpuflow.app/v1`、貼上您的 `gfk_` 金鑰，即可以固定每小時費率使用租用的 GPU 進行聊天、行內編輯與套用差異。
+
+| 設定 | 值 |
+| --- | --- |
+| `provider` | `openai` |
+| `apiBase` | `https://gpuflow.app/v1` |
+| `apiKey` | 您在 **儀表板 → 目前租用** 中的租用金鑰（以 `gfk_` 開頭） |
+| `model` | 您租用的 GPU 上的模型（例如 `qwen2.5-coder:14b` 或 `qwen2.5:7b`） |
+
+## 60 秒連接 Continue
+
+<Steps>
+
+1. **在 [GPUFlow 市集](https://gpuflow.app/zh-TW/marketplace)租用一張在線上的 GPU**，並從 **儀表板 → 目前租用** 複製您的 `gfk_…` 金鑰。
+2. **確認該 GPU 上可用的模型 ID：**
+
+   ```bash
+   curl https://gpuflow.app/v1/models \
+     -H "Authorization: Bearer gfk_your_key"
+   ```
+
+3. **開啟 Continue 的設定檔**（點擊 Continue 側邊欄中的齒輪圖示 → **Open configuration file**）。
+4. **在 `models` 下方加入 GPUFlow：**
+
+</Steps>
+
+<Tabs>
+<TabItem label="config.yaml（現行版本）">
+
+```yaml
+name: Local Config
+version: 1.0.0
+schema: v1
+
+models:
+  - name: GPUFlow (Qwen 2.5 Coder 14B)
+    provider: openai
+    model: qwen2.5-coder:14b
+    apiBase: https://gpuflow.app/v1
+    apiKey: gfk_your_key
+    roles:
+      - chat
+      - edit
+      - apply
+```
+
+</TabItem>
+<TabItem label="config.json（舊版）">
+
+```json
+{
+  "models": [
+    {
+      "title": "GPUFlow (Qwen 2.5 Coder 14B)",
+      "provider": "openai",
+      "model": "qwen2.5-coder:14b",
+      "apiBase": "https://gpuflow.app/v1",
+      "apiKey": "gfk_your_key"
+    }
+  ]
+}
+```
+
+</TabItem>
+</Tabs>
+
+儲存檔案後，在 Continue 的模型選擇器中選取 **GPUFlow**，即可開始聊天或執行行內編輯（`Cmd/Ctrl + I`）。
+
+## 為什麼按小時租用的 GPU 很適合 Continue
+
+當您在 Continue 中使用 `@codebase`、`@files` 或多輪行內編輯時，每次請求都會包含大量上下文。使用 GPUFlow 只需支付固定每小時費率（按秒計費，停止時未使用的時間會退回）——長時間開發結束後不會出現意外的 token 帳單。請參閱[額度、計費與退款](/zh-tw/renters/billing/)。
+
+## 常見問題
+
+### 除了 VS Code，這也適用於 JetBrains IDE 嗎？
+
+是的。Continue 在 VS Code 與 JetBrains（IntelliJ、PyCharm、WebStorm、GoLand、RustRover）中共用相同的 `config.yaml` 格式。
+
+### 應該在遠端 GPUFlow 租用上啟用 `autocomplete` 嗎？
+
+您可以在 `roles` 中加入 `autocomplete`，但請注意 Tab 自動補全幾乎會在每次按鍵時觸發。為了獲得最順暢的體驗（並維持在刊登項目的每分鐘請求數限制內），建議將 GPUFlow 用於 `chat`、`edit` 與 `apply`。
+
+### 租用到期後會發生什麼事？
+
+租用結束時，`gfk_` 金鑰會停止運作。請開始新的租用，並在 `config.yaml` 中替換 `apiKey`（如果換了不同的 GPU，也一併更新 `model`）。
+
+<Aside type="caution" title="您的提示詞是在別人自己的電腦上執行">
+透過 Continue 傳送的程式碼片段會經過提供者的機器。請勿在提示詞中包含 `.env` 檔案、API 機密與憑證。
+</Aside>
+
+遇到問題了嗎？請參閱[排解問題](/zh-tw/renters/troubleshooting/)或[使用您的 API 金鑰](/zh-tw/renters/api-quickstart/)。

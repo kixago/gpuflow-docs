@@ -1,0 +1,110 @@
+---
+title: 在 Open WebUI 中使用 GPUFlow
+description: 将 Open WebUI 连接到 GPUFlow 上租用的 GPU 作为兼容 OpenAI 的 API 后端，无需本地显卡。按小时固定计费。
+sidebar:
+  label: 在 Open WebUI 中使用
+  order: 7
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "没有本地 GPU，可以用 GPUFlow 运行 Open WebUI 吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "可以。您可以在任何轻薄笔记本、VPS 或家庭服务器上运行 Open WebUI，并将其作为 OpenAI API 连接接入 GPUFlow（URL 填 https://gpuflow.app/v1，密钥填您的 gfk_ 租用密钥）。所有模型推理都在您租用的 GPU 上运行。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "在 Open WebUI 的哪里填写 GPUFlow 的 URL 和 API 密钥？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "在 Open WebUI 中依次打开管理面板、设置、外部连接。在 OpenAI API 下添加 https://gpuflow.app/v1 作为 URL，粘贴您的 gfk_ 密钥，然后点击保存。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Open WebUI 会自动检测我租用的 GPU 上的模型吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "会的。Open WebUI 会携带您的 gfk_ 密钥请求 GET https://gpuflow.app/v1/models，并自动将本次租用中可用的全部模型填入模型下拉列表。"
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+[Open WebUI](https://docs.openwebui.com/) 让您在任何轻量设备上都能获得完整的类 ChatGPT 界面（聊天历史、RAG、系统提示词、联网搜索），而算力后端则由 GPUFlow 提供。只需将 GPUFlow 添加为 **OpenAI API** 连接，Open WebUI 就会自动加载您租用机器上的模型。
+
+| 设置项 | 值 |
+| --- | --- |
+| 连接类型 | `OpenAI API` |
+| URL（`OPENAI_API_BASE_URL`） | `https://gpuflow.app/v1` |
+| API Key（`OPENAI_API_KEY`） | 您在 **仪表板 → 当前租用** 中的租用密钥（以 `gfk_` 开头） |
+
+## 60 秒连接 Open WebUI
+
+<Tabs>
+<TabItem label="在 Open WebUI 界面中配置">
+
+<Steps>
+
+1. **在 [GPUFlow 市场](https://gpuflow.app/zh-CN/marketplace)租用一块在线 GPU**，并从 **仪表板 → 当前租用** 复制您的 `gfk_…` 密钥。
+2. 在 Open WebUI 中，点击左下角头像，打开 **Admin Panel → Settings → Connections**（管理面板 → 设置 → 外部连接）。
+3. 在 **OpenAI API** 下点击 **+** 添加连接：
+   - **URL：** `https://gpuflow.app/v1`
+   - **API Key：** 粘贴您的 `gfk_…` 密钥
+4. 点击 **验证（刷新）** 图标确认 Open WebUI 能访问 `/v1/models`，然后点击 **Save**（保存）。
+5. 新建 **New Chat**，在左上角模型选择器中挑选您租用的 GPU 上的模型。
+
+</Steps>
+
+</TabItem>
+<TabItem label="Docker（环境变量）">
+
+使用环境变量直接启动已接入 GPUFlow 租用的 Open WebUI：
+
+```bash
+docker run -d -p 3000:8080 \
+  -e OPENAI_API_BASE_URL=https://gpuflow.app/v1 \
+  -e OPENAI_API_KEY=gfk_your_key \
+  -v open-webui:/app/backend/data \
+  --name open-webui \
+  ghcr.io/open-webui/open-webui:main
+```
+
+打开 `http://localhost:3000`，创建本地管理员账号，然后选择租用的 GPU 模型即可。
+
+</TabItem>
+</Tabs>
+
+## 实用说明
+
+- **自动发现模型：** 无需手动输入模型名称——Open WebUI 会自动从 `https://gpuflow.app/v1/models` 获取列表。
+- **跨租用保留聊天记录：** 由于 Open WebUI 将聊天记录保存在自己的本地数据卷中，结束当前 GPUFlow 租用后，下次粘贴新的 `gfk_` 密钥仍能完整保留您的历史对话。
+- **按小时固定费用：** 非常适合长时间调研对话、文档摘要，或在工作期间让小团队共享同一块租用的 GPU——按秒计费，停止时未使用的预订时间会自动退回。请参阅[额度、计费和退款](/zh-cn/renters/billing/)。
+
+## 常见问题
+
+### 保存后为什么没有显示模型？
+
+请检查 URL 是否以 `/v1` 结尾（应为 `https://gpuflow.app/v1`，而不是 `https://gpuflow.app`），并在 **仪表板 → 当前租用** 中确认您的租用仍处于活跃状态。点击连接旁的刷新图标即可重新加载 `/v1/models`。
+
+### 可以改用 Open WebUI 的 Ollama 连接设置吗？
+
+请使用 **OpenAI API** 连接，而不要使用 Ollama 连接。GPUFlow 提供的是兼容 OpenAI 的 API（`/v1/models` 和 `/v1/chat/completions`），并通过您的 `gfk_` Bearer 令牌进行认证。
+
+<Aside type="caution" title="您的提示词运行在别人自己的电脑上">
+发送给模型的提示词和上传的文档都会经过提供者的机器。请勿向租用的 GPU 上传机密文件、密码或私钥。
+</Aside>
+
+遇到问题？请参阅[解决问题](/zh-cn/renters/troubleshooting/)或[使用您的 API 密钥](/zh-cn/renters/api-quickstart/)。

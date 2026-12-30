@@ -1,0 +1,132 @@
+---
+title: Aider で GPUFlow を使う
+description: OPENAI_API_BASE と gfk_ API キーを使って、GPUFlow のレンタル GPU で Aider を動かします。ターミナルでの AI ペアプログラミングを定額時間制で。
+sidebar:
+  label: Aider で使う
+  order: 5
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Aider を GPUFlow に接続するにはどうすればよいですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "OPENAI_API_BASE=https://gpuflow.app/v1 と OPENAI_API_KEY に gfk_ レンタルキーを設定し、--model openai/<モデル名>（例: aider --model openai/qwen2.5-coder:14b）を付けて aider を実行します。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "なぜ Aider ではモデル名に openai/ プレフィックスが必要なのですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Aider は内部で LiteLLM を使ってモデル名をルーティングしています。モデル ID の先頭に openai/ を付けることで、OpenAI のチャット補完プロトコルを使ってカスタムの OPENAI_API_BASE エンドポイントへリクエストを送るよう Aider に指示できます。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Aider はトークン課金 API より時間制 GPU の方が安くなりますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Aider が編集のたびにリポジトリマップや差分を送るような複数ファイルにわたる長時間のコーディングでは、定額時間制の GPUFlow レンタルを使うことでトークン課金を避けられます。支払うのはレンタルが有効な時間分だけで、秒単位で請求されます。"
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+[Aider](https://aider.chat/) は OpenAI 互換の環境変数を使うことで、どの GPUFlow レンタルにも接続できます。`OPENAI_API_BASE` に `https://gpuflow.app/v1` を設定し、`OPENAI_API_KEY` に `gfk_` キーを指定して、モデル名の先頭に `openai/` を付けてください。
+
+| 設定 | 値 |
+| --- | --- |
+| `OPENAI_API_BASE` | `https://gpuflow.app/v1` |
+| `OPENAI_API_KEY` | **ダッシュボード → 現在のレンタル** のレンタルキー（`gfk_` で始まります） |
+| `--model` | `openai/<model-id>`（例: `openai/qwen2.5-coder:14b`） |
+
+## 60 秒で Aider を接続する
+
+<Steps>
+
+1. **[GPUFlow マーケットプレイス](https://gpuflow.app/ja/marketplace)でオンラインの GPU をレンタル**し、**ダッシュボード → 現在のレンタル** から `gfk_…` キーをコピーします。
+2. **レンタル中の正確なモデル名を確認します。**
+
+   ```bash
+   curl https://gpuflow.app/v1/models \
+     -H "Authorization: Bearer gfk_your_key"
+   ```
+
+3. **モデルの `id` の先頭に `openai/` を付けて Aider を起動します。**
+
+</Steps>
+
+<Tabs>
+<TabItem label="Linux / macOS">
+
+```bash
+export OPENAI_API_BASE="https://gpuflow.app/v1"
+export OPENAI_API_KEY="gfk_your_key"
+aider --model openai/qwen2.5-coder:14b
+```
+
+</TabItem>
+<TabItem label="Windows (PowerShell)">
+
+```powershell
+$env:OPENAI_API_BASE = "https://gpuflow.app/v1"
+$env:OPENAI_API_KEY = "gfk_your_key"
+aider --model openai/qwen2.5-coder:14b
+```
+
+</TabItem>
+<TabItem label=".aider.conf.yml">
+
+プロジェクトのルートかホームディレクトリに配置してください（キーを git にコミットしないよう注意してください）。
+
+```yaml
+openai-api-base: https://gpuflow.app/v1
+openai-api-key: gfk_your_key
+model: openai/qwen2.5-coder:14b
+```
+
+あとはオプションなしで `aider` を実行するだけです。
+
+</TabItem>
+</Tabs>
+
+## Aider で良い結果を得るコツ
+
+- **`openai/` プレフィックスを付ける:** `openai/` を付けないと、`qwen2.5-coder:14b` のような Ollama タグを不明なプロバイダーとして Aider が拒否することがあります。
+- **`/add` は対象を絞る:** 小〜中規模のオープンウェイトモデル（7B〜14B）は、今の変更に関係する 2〜5 ファイルだけを追加したときに最も安定します。
+- **不明なモデルの警告は気にしない:** `openai/qwen2.5-coder:14b` のトークン単価が不明だという警告が出ても問題ありません。GPUFlow はトークン課金ではなく時間課金です。
+
+## Aider におすすめの GPU サイズ
+
+| GPU VRAM | Aider に向いているモデル | 向いている用途 |
+| --- | --- | --- |
+| 8–12 GB | `qwen2.5-coder:7b`, `qwen2.5:7b` | 小さなスクリプト、ピンポイントの修正、ユニットテスト |
+| 16 GB | `qwen2.5-coder:14b`, `deepseek-r1:14b` | 複数ファイルにまたがる機能開発とリファクタリング |
+| 24 GB+ | `qwen2.5-coder:32b`, `deepseek-r1:32b` | 大きめのリポジトリと複雑な差分 |
+
+## よくある質問
+
+### なぜ Aider では `openai/` プレフィックスが必要なのですか？
+
+Aider は LiteLLM を経由してリクエストをルーティングします。モデル ID に `openai/` を付けることで、OpenAI 互換のチャット補完として `OPENAI_API_BASE`（`https://gpuflow.app/v1`）へ送るよう LiteLLM に指示できます。
+
+### コーディングが終わったらすぐに課金を止められますか？
+
+はい。Aider を閉じたら **ダッシュボード → 現在のレンタル** からレンタルを終了してください。GPUFlow は秒単位（最低 1 分）で請求し、未使用の予約クレジットをすぐに返金します。詳しくは[クレジット、請求、返金](/ja/renters/billing/)をご覧ください。
+
+<Aside type="caution" title="プロンプトは他人のコンピューターで処理されます">
+Aider に追加したファイルはプロバイダーの GPU に送信されます。`.env` ファイル、API キー、機密情報は Aider のチャットコンテキストに入れないでください（`.aiderignore` を活用してください）。
+</Aside>
+
+うまく動かない場合は、[問題を解決する](/ja/renters/troubleshooting/)または[API クイックスタート](/ja/renters/api-quickstart/)をご覧ください。

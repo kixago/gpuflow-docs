@@ -1,0 +1,119 @@
+---
+title: 在 Cline 和 Roo Code 中使用 GPUFlow
+description: 通过兼容 OpenAI 的 API，在 VS Code 中将 Cline 或 Roo Code 连接到 GPUFlow 上租用的 GPU。按小时固定计费，无需按 token 付费。
+sidebar:
+  label: 在 Cline 和 Roo Code 中使用
+  order: 4
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Cline 或 Roo Code 可以搭配 GPUFlow 使用吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "可以。Cline 和 Roo Code 都支持任何兼容 OpenAI 的 API。将服务商选为 OpenAI Compatible，把 Base URL 设为 https://gpuflow.app/v1，粘贴您的 gfk_ API 密钥，并填入您租用的 GPU 上运行的模型名称即可。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "为什么在 Cline 或 Roo Code 中使用按小时租用的 GPU，而不是按 token 计费的 API？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "智能体编程扩展会在每一轮对话中重复发送代码仓库上下文、工具定义和变更记录。按 token 计费的 API 每一步都会对这些重复的输入 token 收费，而 GPUFlow 租用按固定小时费率按秒计费，无论发送多少 token 都不会额外收费。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "使用 Cline 或 Roo Code 应该租用什么规格的 GPU 和模型？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "对于编程任务，建议租用 16 GB 或 24 GB 显存的 GPU，运行支持工具调用的编程模型，例如 qwen2.5-coder:14b、qwen2.5-coder:32b 或 qwen3.5。如果只是轻量修改，8-12 GB 显存的显卡配合 7B-8B 模型也能胜任。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "GPUFlow 租用结束后会发生什么？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "租用结束时，您的 gfk_ API 密钥会立即失效，未使用的预订时间会自动退回您的额度。开始新的租用并将新密钥粘贴到 Cline 或 Roo Code 设置中即可继续使用。"
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+Cline 和 Roo Code 都可以通过内置的 **OpenAI Compatible** 服务商设置开箱即用地连接 GPUFlow。您在 [gpuflow.app](https://gpuflow.app/zh-CN/marketplace) 上按小时租用一块 GPU，将三项配置粘贴到 VS Code 中，即可无限次运行编程对话，无需按 token 计费。
+
+| 设置项 | 值 |
+| --- | --- |
+| API Provider | `OpenAI Compatible` |
+| Base URL | `https://gpuflow.app/v1` |
+| API Key | 您在 **仪表板 → 当前租用** 中的租用密钥（以 `gfk_` 开头） |
+| Model ID | 您租用的 GPU 上的模型（例如 `qwen2.5-coder:14b` 或 `qwen2.5:7b`） |
+
+## 60 秒配置 Cline 或 Roo Code
+
+<Steps>
+
+1. **在 GPUFlow 上租用 GPU。** 在[市场](https://gpuflow.app/zh-CN/marketplace)中挑选一块在线 GPU，并确认它已加载您想运行的模型（开始租用前请先查看列表中的已加载模型）。从 **仪表板 → 当前租用** 复制您的 `gfk_…` 密钥。
+2. **确认准确的模型名称。** 如果不确定标签名，查询一次 `/v1/models` 即可：
+
+   ```bash
+   curl https://gpuflow.app/v1/models \
+     -H "Authorization: Bearer gfk_your_key"
+   ```
+
+3. **在 VS Code 中打开 Cline 或 Roo Code 设置。** 点击 Cline 或 Roo Code 侧边栏中的齿轮图标。
+4. **在 API Provider 下拉菜单中选择 `OpenAI Compatible`。**
+5. **填写连接字段：**
+   - **Base URL：** `https://gpuflow.app/v1`
+   - **API Key：** 粘贴您的 `gfk_…` 密钥
+   - **Model ID：** 粘贴第 2 步中查到的准确模型 `id`（例如 `qwen2.5-coder:14b`）
+6. **保存并发送提示词。** 回答会直接从您租用的 GPU 流式返回。
+
+</Steps>
+
+## 智能体编程推荐的 GPU 显存规格
+
+编程智能体每次都会发送很长的系统提示词、文件内容和多步代码差异。更大的显存可以让您运行能力更强、上下文窗口更大的模型。
+
+| GPU 显存 | 推荐查找的模型 | 最适合的场景 |
+| --- | --- | --- |
+| 8–12 GB（RTX 3060、RTX 4070） | `qwen2.5:7b`、`qwen2.5-coder:7b` | 快速修改、单文件重构、编写文档注释 |
+| 16 GB（RTX 4080、RTX 5060 Ti 16GB、Apple M4 16GB） | `qwen2.5-coder:14b`、`deepseek-r1:14b` | 多文件修改、编写测试、日常开发 |
+| 24 GB+（RTX 3090、RTX 4090、RTX 5090、M4/M5 Max） | `qwen2.5-coder:32b`、`deepseek-r1:32b` | 复杂重构、更大的上下文窗口 |
+
+## 为什么按小时计费更适合 Cline 和 Roo Code
+
+智能体编辑器在每一次迭代中都会重新发送对话历史、工具定义和已打开的文件。一次 20 步的重构在按 token 计费的 API 上很容易消耗数十万输入 token。
+
+在 GPUFlow 上，您只需支付固定的小时费率（按秒计费，停止租用时未使用的预订时间会自动退回）。一小时内无论发 5 次还是 200 次提示词，费用都一样。详情请参阅[额度、计费和退款](/zh-cn/renters/billing/)。
+
+## 常见问题
+
+### Cline 或 Roo Code 可以搭配 GPUFlow 使用吗？
+
+可以。两个扩展都提供 **OpenAI Compatible** 服务商选项。将 Base URL 设为 `https://gpuflow.app/v1`，粘贴您的 `gfk_` 密钥，并输入租用的 GPU 上运行的模型 ID 即可。
+
+### 如果长时间循环任务期间触发了 GPU 的速率限制怎么办？
+
+每个出租项都设有每分钟请求数和并发请求数限制。如果 Cline 或 Roo Code 发送并发请求的速度超过了该出租项的限制，GPUFlow 会返回 `429`，扩展会自动重试。
+
+### 租用结束后会发生什么？
+
+租用一旦结束，您的 `gfk_` 密钥会立即停止工作，未使用的预订时间会退回您的额度。如需继续使用，请在租用结束前加时，或开始新的租用并在 VS Code 中更新 API 密钥。
+
+<Aside type="caution" title="您的提示词运行在别人自己的电脑上">
+模型运行在提供者的机器上，因此您的提示词、代码片段和回复都会经过这台机器。切勿通过租用的 GPU 发送 `.env` 文件、生产环境凭证或私钥。
+</Aside>
+
+连接遇到问题？请参阅[解决问题](/zh-cn/renters/troubleshooting/)或[使用您的 API 密钥](/zh-cn/renters/api-quickstart/)。

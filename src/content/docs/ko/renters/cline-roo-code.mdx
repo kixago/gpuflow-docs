@@ -1,0 +1,119 @@
+---
+title: Cline 및 Roo Code에서 GPUFlow 사용하기
+description: OpenAI 호환 API로 VS Code의 Cline이나 Roo Code를 GPUFlow에서 대여한 GPU에 연결하세요. 토큰당 요금 없이 고정 시간제 요금으로 이용할 수 있습니다.
+sidebar:
+  label: Cline 및 Roo Code에서 사용하기
+  order: 4
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Cline이나 Roo Code에서 GPUFlow를 쓸 수 있나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "네. Cline과 Roo Code 모두 OpenAI 호환 API를 지원합니다. 공급자로 OpenAI Compatible을 선택하고 Base URL을 https://gpuflow.app/v1로 설정한 뒤, gfk_ API 키를 붙여 넣고 대여한 GPU에서 실행 중인 모델 이름을 입력하면 됩니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Cline이나 Roo Code에서 토큰당 과금 API 대신 시간제 GPU를 쓰는 이유는 무엇인가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "에이전트형 코딩 확장 프로그램은 매 턴마다 저장소 컨텍스트, 도구 정의, 변경 이력을 다시 보냅니다. 토큰당 과금 API는 반복되는 입력 토큰마다 요금을 부과하지만, GPUFlow 대여는 전송하는 토큰 수와 상관없이 초 단위로 계산되는 고정 시간제 요금만 냅니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Cline이나 Roo Code에는 어떤 GPU와 모델을 대여하는 것이 좋나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "코딩 작업에는 qwen2.5-coder:14b, qwen2.5-coder:32b 또는 qwen3.5 같은 도구 호출 지원 코딩 모델을 실행하는 16GB 또는 24GB GPU를 대여하는 것이 좋습니다. 가벼운 수정 작업이라면 8~12GB 카드에서 7B~8B 모델로도 충분합니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "GPUFlow 대여가 끝나면 어떻게 되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "대여가 끝나면 gfk_ API 키가 만료되고, 예약한 시간 중 쓰지 않은 시간은 크레딧으로 자동 환불됩니다. 계속 작업하려면 새로 대여를 시작하고 새 키를 Cline이나 Roo Code 설정에 붙여 넣으세요."
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+Cline과 Roo Code 모두 **OpenAI Compatible** 공급자 설정으로 GPUFlow와 바로 연동됩니다. [gpuflow.app](https://gpuflow.app/ko/marketplace)에서 시간 단위로 GPU를 대여하고 VS Code에 세 가지 값을 붙여 넣으면 토큰 요금 걱정 없이 무제한으로 코딩할 수 있습니다.
+
+| 설정 | 값 |
+| --- | --- |
+| API Provider | `OpenAI Compatible` |
+| Base URL | `https://gpuflow.app/v1` |
+| API Key | **대시보드 → 현재 대여**의 대여 키(`gfk_`로 시작) |
+| Model ID | 대여한 GPU에 있는 모델(예: `qwen2.5-coder:14b` 또는 `qwen2.5:7b`) |
+
+## 60초 만에 Cline 또는 Roo Code 설정하기
+
+<Steps>
+
+1. **GPUFlow에서 GPU를 대여합니다.** [마켓플레이스](https://gpuflow.app/ko/marketplace)에서 원하는 모델이 있는 온라인 GPU를 고릅니다(시작하기 전에 등록 상품에 로드된 모델을 확인하세요). **대시보드 → 현재 대여**에서 `gfk_…` 키를 복사합니다.
+2. **정확한 모델 이름을 확인합니다.** 태그가 확실하지 않으면 `/v1/models`를 한 번 조회하세요.
+
+   ```bash
+   curl https://gpuflow.app/v1/models \
+     -H "Authorization: Bearer gfk_your_key"
+   ```
+
+3. **VS Code에서 Cline 또는 Roo Code 설정을 엽니다.** Cline이나 Roo Code 사이드바의 톱니바퀴 아이콘을 클릭하세요.
+4. **API Provider** 드롭다운에서 **`OpenAI Compatible`**을 선택합니다.
+5. **연결 항목을 입력합니다:**
+   - **Base URL:** `https://gpuflow.app/v1`
+   - **API Key:** `gfk_…` 키 붙여 넣기
+   - **Model ID:** 2단계에서 확인한 정확한 모델 `id` 붙여 넣기(예: `qwen2.5-coder:14b`)
+6. **저장하고 프롬프트를 보냅니다.** 대여한 GPU에서 응답이 바로 스트리밍됩니다.
+
+</Steps>
+
+## 에이전트형 코딩에 추천하는 GPU 크기
+
+코딩 에이전트는 긴 시스템 프롬프트, 파일 내용, 여러 단계의 diff를 보냅니다. VRAM이 클수록 더 넓은 컨텍스트 창에서 더 강력한 모델을 돌릴 수 있습니다.
+
+| GPU VRAM | 추천 모델 | 적합한 작업 |
+| --- | --- | --- |
+| 8–12 GB (RTX 3060, RTX 4070) | `qwen2.5:7b`, `qwen2.5-coder:7b` | 빠른 수정, 단일 파일 리팩터링, 독스트링 작성 |
+| 16 GB (RTX 4080, RTX 5060 Ti 16GB, Apple M4 16GB) | `qwen2.5-coder:14b`, `deepseek-r1:14b` | 여러 파일 수정, 테스트 작성, 일상적인 코딩 |
+| 24 GB+ (RTX 3090, RTX 4090, RTX 5090, M4/M5 Max) | `qwen2.5-coder:32b`, `deepseek-r1:32b` | 복잡한 리팩터링, 더 큰 컨텍스트 창 |
+
+## 시간제 과금이 Cline과 Roo Code에 잘 맞는 이유
+
+에이전트형 편집기는 매 반복마다 대화 기록, 도구 스키마, 열려 있는 파일을 다시 보냅니다. 20단계짜리 리팩터링만 해도 토큰당 과금 API에서는 입력 토큰 수십만 개를 쉽게 소모합니다.
+
+GPUFlow에서는 고정 시간제 요금을 냅니다(초 단위로 청구되며, 대여를 끝내면 쓰지 않은 예약 시간은 자동으로 환불됩니다). 한 시간에 프롬프트를 5번 보내든 200번 보내든 요금은 같습니다. 자세한 내용은 [크레딧, 결제, 환불](/ko/renters/billing/)을 참고하세요.
+
+## 자주 묻는 질문
+
+### Cline이나 Roo Code에서 GPUFlow를 쓸 수 있나요?
+
+네. 두 확장 프로그램 모두 **OpenAI Compatible** 공급자를 지원합니다. Base URL을 `https://gpuflow.app/v1`로 설정하고 `gfk_` 키를 붙여 넣은 뒤 대여한 GPU에서 실행 중인 모델 ID를 입력하세요.
+
+### 긴 작업 중에 GPU 요청 속도 제한에 걸리면 어떻게 되나요?
+
+등록 상품마다 분당 요청 수와 동시 요청 수 한도가 정해져 있습니다. Cline이나 Roo Code가 허용된 한도보다 빠르게 병렬 요청을 보내면 GPUFlow가 `429`를 반환하고 확장 프로그램이 자동으로 다시 시도합니다.
+
+### 대여가 끝나면 어떻게 되나요?
+
+대여가 끝나자마자 `gfk_` 키는 작동을 멈추고, 쓰지 않은 예약 시간은 크레딧으로 돌아갑니다. 계속 작업하려면 끝나기 전에 대여를 연장하거나 새로 대여를 시작해 VS Code에서 API 키를 바꾸세요.
+
+<Aside type="caution" title="프롬프트는 다른 사람의 컴퓨터에서 실행됩니다">
+모델은 제공자의 머신에서 실행되므로 프롬프트, 코드 조각, 답변이 그 머신을 거칩니다. `.env` 파일, 프로덕션 자격 증명, 개인 키는 절대 대여 GPU로 보내지 마세요.
+</Aside>
+
+연결에 문제가 있나요? [문제 해결](/ko/renters/troubleshooting/) 또는 [API 빠른 시작](/ko/renters/api-quickstart/)을 참고하세요.

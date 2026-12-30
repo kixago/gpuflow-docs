@@ -1,0 +1,132 @@
+---
+title: Aider के साथ GPUFlow इस्तेमाल करें
+description: OPENAI_API_BASE और अपनी gfk_ API कुंजी के साथ GPUFlow पर किराये के GPU पर Aider चलाएँ। टर्मिनल AI पेयर प्रोग्रामिंग के लिए तय प्रति-घंटा दर।
+sidebar:
+  label: Aider के साथ इस्तेमाल करें
+  order: 5
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "मैं Aider को GPUFlow से कैसे जोड़ूँ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "OPENAI_API_BASE=https://gpuflow.app/v1 और OPENAI_API_KEY में अपनी gfk_ किराया कुंजी सेट करें, फिर --model openai/<model-name> के साथ aider चलाएँ, जैसे aider --model openai/qwen2.5-coder:14b।"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Aider में मॉडल के नाम से पहले openai/ उपसर्ग क्यों ज़रूरी है?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Aider मॉडल नामों को रूट करने के लिए अंदरूनी तौर पर LiteLLM का इस्तेमाल करता है। मॉडल ID से पहले openai/ जोड़ने से Aider को पता चलता है कि अनुरोध को OpenAI चैट कंप्लीशन प्रोटोकॉल के ज़रिये आपके कस्टम OPENAI_API_BASE एंडपॉइंट पर भेजना है।"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "क्या प्रति-घंटा GPU पर Aider चलाना प्रति-टोकन API से सस्ता पड़ता है?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "कई फ़ाइलों वाले भारी कोडिंग सत्रों में, जहाँ Aider हर बदलाव के साथ रिपॉज़िटरी मैप और diff भेजता है, GPUFlow का तय प्रति-घंटा किराया प्रति-टोकन शुल्क से बचाता है। आप सिर्फ़ उतने समय का भुगतान करते हैं जितना किराया सक्रिय रहता है, सेकंड के हिसाब से।"
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+आप [Aider](https://aider.chat/) के OpenAI-संगत एनवायरनमेंट वेरिएबल की मदद से इसे किसी भी GPUFlow किराये से जोड़ सकते हैं। `OPENAI_API_BASE` में `https://gpuflow.app/v1` सेट करें, `OPENAI_API_KEY` में अपनी `gfk_` कुंजी दें और मॉडल के नाम से पहले `openai/` जोड़ें।
+
+| सेटिंग | मान |
+| --- | --- |
+| `OPENAI_API_BASE` | `https://gpuflow.app/v1` |
+| `OPENAI_API_KEY` | **डैशबोर्ड → वर्तमान किराये** से आपकी किराया कुंजी (`gfk_` से शुरू होती है) |
+| `--model` | `openai/<model-id>` (जैसे `openai/qwen2.5-coder:14b`) |
+
+## 60 सेकंड में Aider जोड़ें
+
+<Steps>
+
+1. [GPUFlow मार्केटप्लेस](https://gpuflow.app/hi/marketplace) पर एक **ऑनलाइन GPU किराये पर लें** और **डैशबोर्ड → वर्तमान किराये** से अपनी `gfk_…` कुंजी कॉपी करें।
+2. अपने किराये पर **सटीक मॉडल नाम जाँचें**:
+
+   ```bash
+   curl https://gpuflow.app/v1/models \
+     -H "Authorization: Bearer gfk_your_key"
+   ```
+
+3. मॉडल `id` से पहले `openai/` उपसर्ग लगाकर **Aider चलाएँ**:
+
+</Steps>
+
+<Tabs>
+<TabItem label="Linux / macOS">
+
+```bash
+export OPENAI_API_BASE="https://gpuflow.app/v1"
+export OPENAI_API_KEY="gfk_your_key"
+aider --model openai/qwen2.5-coder:14b
+```
+
+</TabItem>
+<TabItem label="Windows (PowerShell)">
+
+```powershell
+$env:OPENAI_API_BASE = "https://gpuflow.app/v1"
+$env:OPENAI_API_KEY = "gfk_your_key"
+aider --model openai/qwen2.5-coder:14b
+```
+
+</TabItem>
+<TabItem label=".aider.conf.yml">
+
+इसे अपने प्रोजेक्ट रूट या होम डायरेक्टरी में रखें (अपनी कुंजी को git में कमिट न करें):
+
+```yaml
+openai-api-base: https://gpuflow.app/v1
+openai-api-key: gfk_your_key
+model: openai/qwen2.5-coder:14b
+```
+
+इसके बाद बिना किसी अतिरिक्त फ़्लैग के `aider` चलाएँ।
+
+</TabItem>
+</Tabs>
+
+## Aider से बेहतर नतीजों के लिए सुझाव
+
+- **`openai/` उपसर्ग ज़रूर लगाएँ:** बिना `openai/` के, Aider `qwen2.5-coder:14b` जैसे Ollama टैग को अज्ञात प्रोवाइडर मानकर अस्वीकार कर सकता है।
+- **`/add` को सीमित रखें:** छोटे ओपन-वेट मॉडल (7B–14B) तब सबसे अच्छा काम करते हैं जब आप सिर्फ़ मौजूदा बदलाव से जुड़ी 2–5 फ़ाइलें ही जोड़ें।
+- **अज्ञात मॉडल की चेतावनी को नज़रअंदाज़ करें:** अगर Aider चेतावनी दे कि उसे `openai/qwen2.5-coder:14b` का टोकन मूल्य नहीं पता, तो यह सामान्य है—GPUFlow टोकन के नहीं, घंटे के हिसाब से बिल बनाता है।
+
+## Aider के लिए सुझाए गए GPU आकार
+
+| GPU VRAM | Aider के लिए अच्छे मॉडल | किस काम के लिए सबसे उपयुक्त |
+| --- | --- | --- |
+| 8–12 GB | `qwen2.5-coder:7b`, `qwen2.5:7b` | छोटी स्क्रिप्ट, लक्षित बदलाव, यूनिट टेस्ट |
+| 16 GB | `qwen2.5-coder:14b`, `deepseek-r1:14b` | कई फ़ाइलों में फ़ीचर का काम और रीफ़ैक्टरिंग |
+| 24 GB+ | `qwen2.5-coder:32b`, `deepseek-r1:32b` | बड़ी रिपॉज़िटरी और जटिल diff |
+
+## अक्सर पूछे जाने वाले सवाल
+
+### Aider में `openai/` उपसर्ग क्यों ज़रूरी है?
+
+Aider अनुरोधों को LiteLLM के ज़रिये रूट करता है। मॉडल ID से पहले `openai/` लगाने पर LiteLLM अनुरोध को OpenAI-संगत चैट कंप्लीशन के रूप में `OPENAI_API_BASE` (`https://gpuflow.app/v1`) पर भेजता है।
+
+### क्या कोडिंग खत्म होते ही मैं भुगतान बंद कर सकता हूँ?
+
+हाँ। Aider बंद करने पर **डैशबोर्ड → वर्तमान किराये** से किराया खत्म कर दें। GPUFlow सेकंड के हिसाब से बिल बनाता है (न्यूनतम 1 मिनट) और बुक किया गया बचा हुआ क्रेडिट तुरंत लौटा देता है। [क्रेडिट, बिलिंग और रिफ़ंड](/hi/renters/billing/) देखें।
+
+<Aside type="caution" title="आपके प्रॉम्प्ट किसी दूसरे व्यक्ति के कंप्यूटर पर चलते हैं">
+Aider में आप जो फ़ाइलें जोड़ते हैं, वे प्रदाता के GPU पर भेजी जाती हैं। `.env` फ़ाइलें, API कुंजियाँ और गोपनीय जानकारी को Aider के चैट संदर्भ से बाहर रखें (`.aiderignore` का इस्तेमाल करें)।
+</Aside>
+
+कुछ काम नहीं कर रहा? [समस्या ठीक करें](/hi/renters/troubleshooting/) या [अपनी API कुंजी इस्तेमाल करें](/hi/renters/api-quickstart/) देखें।

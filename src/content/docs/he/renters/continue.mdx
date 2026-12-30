@@ -1,0 +1,136 @@
+---
+title: שימוש ב-GPUFlow עם Continue
+description: הגדירו את התוסף Continue ב-VS Code או ב-JetBrains לשימוש ב-GPU מושכר ב-GPUFlow דרך ה-API תואם OpenAI. חיוב שעתי קבוע.
+sidebar:
+  label: שימוש עם Continue
+  order: 6
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "איך מוסיפים את GPUFlow אל Continue?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "פתחו את קובץ config.yaml של Continue והוסיפו רשומת מודל עם provider: openai, apiBase: https://gpuflow.app/v1, apiKey שמוגדר למפתח ההשכרה שלכם שמתחיל ב-gfk_, ו-model שמוגדר לשם המודל שרץ על ה-GPU ששכרתם."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "האם GPUFlow עובד עם Continue גם ב-VS Code וגם ב-JetBrains?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "כן. Continue משתמש באותו פורמט config.yaml ב-VS Code ובסביבות הפיתוח של JetBrains, כך שאותה תצורת GPUFlow בדיוק עובדת בשניהם."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "האם אפשר להשתמש ב-GPUFlow לצ'אט ולעריכות מקומיות (inline) ב-Continue?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "כן. הגדירו את roles ל-[chat, edit, apply] בקובץ config.yaml כדי להשתמש ב-GPU ששכרתם לצ'אט בסרגל הצד, לעריכות inline ולהחלת diffs."
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+[Continue](https://www.continue.dev/) מתחבר ל-GPUFlow דרך ספק ה-`openai` המובנה שלו, גם ב-VS Code וגם בסביבות הפיתוח של JetBrains. הפנו את `apiBase` ל-`https://gpuflow.app/v1`, הדביקו את מפתח ה-`gfk_` שלכם, והשתמשו ב-GPU ששכרתם לצ'אט, לעריכות inline ולהחלת diffs בתעריף שעתי קבוע.
+
+| הגדרה | ערך |
+| --- | --- |
+| `provider` | `openai` |
+| `apiBase` | `https://gpuflow.app/v1` |
+| `apiKey` | מפתח ההשכרה שלכם מתוך **לוח מחוונים ← השכרות נוכחיות** (מתחיל ב-`gfk_`) |
+| `model` | המודל שעל ה-GPU ששכרתם (למשל `qwen2.5-coder:14b` או `qwen2.5:7b`) |
+
+## חיבור Continue תוך 60 שניות
+
+<Steps>
+
+1. **שכרו GPU מחובר** ב[זירת השוק של GPUFlow](https://gpuflow.app/he/marketplace) והעתיקו את מפתח ה-`gfk_…` שלכם מתוך **לוח מחוונים ← השכרות נוכחיות**.
+2. **אמתו את מזהה המודל** שזמין על אותו GPU:
+
+   ```bash
+   curl https://gpuflow.app/v1/models \
+     -H "Authorization: Bearer gfk_your_key"
+   ```
+
+3. **פתחו את קובץ התצורה של Continue** (לחצו על סמל גלגל השיניים בסרגל הצד של Continue ← **Open configuration file**).
+4. **הוסיפו את GPUFlow תחת `models`:**
+
+</Steps>
+
+<Tabs>
+<TabItem label="config.yaml (עדכני)">
+
+```yaml
+name: Local Config
+version: 1.0.0
+schema: v1
+
+models:
+  - name: GPUFlow (Qwen 2.5 Coder 14B)
+    provider: openai
+    model: qwen2.5-coder:14b
+    apiBase: https://gpuflow.app/v1
+    apiKey: gfk_your_key
+    roles:
+      - chat
+      - edit
+      - apply
+```
+
+</TabItem>
+<TabItem label="config.json (ישן)">
+
+```json
+{
+  "models": [
+    {
+      "title": "GPUFlow (Qwen 2.5 Coder 14B)",
+      "provider": "openai",
+      "model": "qwen2.5-coder:14b",
+      "apiBase": "https://gpuflow.app/v1",
+      "apiKey": "gfk_your_key"
+    }
+  ]
+}
+```
+
+</TabItem>
+</Tabs>
+
+שמרו את הקובץ, בחרו **GPUFlow** בבורר המודלים של Continue, והתחילו לשוחח או להריץ עריכות inline (`Cmd/Ctrl + I`).
+
+## למה כרטיסי GPU שעתיים עובדים מצוין עם Continue
+
+כשאתם משתמשים ב-`@codebase`, ב-`@files` או בעריכות inline רב-שלביות ב-Continue, כל בקשה כוללת נתח גדול של הקשר. עם GPUFlow ההשכרה עולה תעריף שעתי קבוע (בחיוב לפי שנייה, עם החזר על זמן שלא נוצל כשמסיימים) — בלי הפתעות בחשבון הטוקנים בסוף סשן קידוד ארוך. ראו [קרדיטים, חיובים והחזרים](/he/renters/billing/).
+
+## שאלות נפוצות
+
+### האם זה עובד בסביבות JetBrains בנוסף ל-VS Code?
+
+כן. Continue משתמש באותה סכמת `config.yaml` גם ב-VS Code וגם ב-JetBrains (IntelliJ, PyCharm, WebStorm, GoLand, RustRover).
+
+### האם כדאי להפעיל `autocomplete` על השכרת GPUFlow מרוחקת?
+
+אפשר להוסיף `autocomplete` ל-`roles`, אבל שימו לב שהשלמה אוטומטית ב-Tab נשלחת כמעט בכל הקשה. לחוויה החלקה ביותר (וכדי להישאר היטב בתוך מגבלת הבקשות לדקה של המודעה), השתמשו ב-GPUFlow עבור `chat`, `edit` ו-`apply`.
+
+### מה קורה כשההשכרה שלי פוקעת?
+
+מפתח ה-`gfk_` מפסיק לעבוד כשההשכרה מסתיימת. התחילו השכרה חדשה והחליפו את `apiKey` (ואת `model`, אם בחרתם GPU אחר) בקובץ `config.yaml`.
+
+<Aside type="caution" title="הפרומפטים שלכם רצים על המחשב של מישהו אחר">
+קטעי קוד שנשלחים דרך Continue עוברים דרך המכונה של הספק. השאירו קובצי `.env`, סודות API ופרטי התחברות מחוץ לפרומפטים.
+</Aside>
+
+משהו לא עובד? ראו [פתרון בעיות](/he/renters/troubleshooting/) או את המדריך [שימוש במפתח ה-API](/he/renters/api-quickstart/).

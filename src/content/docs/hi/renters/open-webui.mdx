@@ -1,0 +1,110 @@
+---
+title: Open WebUI के साथ GPUFlow इस्तेमाल करें
+description: बिना लोकल GPU के Open WebUI को OpenAI-संगत API बैकएंड के रूप में GPUFlow पर किराये के GPU से जोड़ें। तय प्रति-घंटा दर।
+sidebar:
+  label: Open WebUI के साथ इस्तेमाल करें
+  order: 7
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "क्या मैं GPUFlow की मदद से बिना लोकल GPU के Open WebUI चला सकता हूँ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "हाँ। किसी भी हल्के लैपटॉप, VPS या होम-लैब मशीन पर Open WebUI चलाएँ और इसे OpenAI API कनेक्शन के रूप में GPUFlow से जोड़ें (URL: https://gpuflow.app/v1, कुंजी: आपकी gfk_ किराया कुंजी)। सारा मॉडल इन्फ़रेंस आपके किराये के GPU पर चलता है।"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Open WebUI में GPUFlow का URL और API कुंजी कहाँ डालनी होती है?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Open WebUI में Admin Panel खोलें, फिर Settings और फिर Connections में जाएँ। OpenAI API के नीचे URL के रूप में https://gpuflow.app/v1 जोड़ें, अपनी gfk_ कुंजी पेस्ट करें और Save पर क्लिक करें।"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "क्या Open WebUI मेरे किराये के GPU पर मौजूद मॉडल अपने-आप पहचान लेगा?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "हाँ। Open WebUI आपकी gfk_ कुंजी के साथ GET https://gpuflow.app/v1/models कॉल करता है और उस किराये पर उपलब्ध सभी मॉडल अपने-आप मॉडल ड्रॉपडाउन में भर देता है।"
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+[Open WebUI](https://docs.openwebui.com/) आपको किसी भी हल्की मशीन पर ChatGPT जैसा पूरा इंटरफ़ेस (चैट इतिहास, RAG, सिस्टम प्रॉम्प्ट, वेब खोज) देता है, जबकि GPUFlow बैकएंड में GPU की शक्ति प्रदान करता है। GPUFlow को **OpenAI API** कनेक्शन के रूप में जोड़ें और Open WebUI आपके किराये के मॉडल अपने-आप लोड कर लेगा।
+
+| सेटिंग | मान |
+| --- | --- |
+| कनेक्शन प्रकार | `OpenAI API` |
+| URL (`OPENAI_API_BASE_URL`) | `https://gpuflow.app/v1` |
+| API कुंजी (`OPENAI_API_KEY`) | **डैशबोर्ड → वर्तमान किराये** से आपकी किराया कुंजी (`gfk_` से शुरू होती है) |
+
+## 60 सेकंड में Open WebUI जोड़ें
+
+<Tabs>
+<TabItem label="Open WebUI डैशबोर्ड में">
+
+<Steps>
+
+1. [GPUFlow मार्केटप्लेस](https://gpuflow.app/hi/marketplace) पर एक **ऑनलाइन GPU किराये पर लें** और **डैशबोर्ड → वर्तमान किराये** से अपनी `gfk_…` कुंजी कॉपी करें।
+2. Open WebUI में नीचे-बाईं ओर अपने अवतार पर क्लिक करें और **Admin Panel → Settings → Connections** खोलें।
+3. **OpenAI API** के नीचे नया कनेक्शन जोड़ने के लिए **+** पर क्लिक करें:
+   - **URL:** `https://gpuflow.app/v1`
+   - **API Key:** अपनी `gfk_…` कुंजी पेस्ट करें
+4. यह जाँचने के लिए कि Open WebUI `/v1/models` तक पहुँच पा रहा है, **सत्यापित करें (रिफ़्रेश)** आइकन पर क्लिक करें, फिर **Save** दबाएँ।
+5. **New Chat** शुरू करें और ऊपर-बाईं ओर मॉडल चयनकर्ता से अपने किराये के GPU का मॉडल चुनें।
+
+</Steps>
+
+</TabItem>
+<TabItem label="Docker (एनवायरनमेंट वेरिएबल)">
+
+अपने GPUFlow किराये से पहले से जुड़ा Open WebUI शुरू करें:
+
+```bash
+docker run -d -p 3000:8080 \
+  -e OPENAI_API_BASE_URL=https://gpuflow.app/v1 \
+  -e OPENAI_API_KEY=gfk_your_key \
+  -v open-webui:/app/backend/data \
+  --name open-webui \
+  ghcr.io/open-webui/open-webui:main
+```
+
+`http://localhost:3000` खोलें, अपना लोकल एडमिन लॉगिन बनाएँ और किराये के GPU का मॉडल चुनें।
+
+</TabItem>
+</Tabs>
+
+## जानने लायक बातें
+
+- **मॉडल की अपने-आप खोज:** आपको मॉडल के नाम हाथ से टाइप करने की ज़रूरत नहीं—Open WebUI उन्हें `https://gpuflow.app/v1/models` से खुद लाता है।
+- **किराये बदलने पर भी चैट इतिहास सुरक्षित रहता है:** चूँकि Open WebUI चैट को अपने लोकल वॉल्यूम में सहेजता है, इसलिए एक GPUFlow किराया बंद करके बाद में नई `gfk_` कुंजी पेस्ट करने पर भी आपका पूरा बातचीत इतिहास बना रहता है।
+- **तय प्रति-घंटा खर्च:** लंबी शोध बातचीत, दस्तावेज़ों का सार बनाने या किसी कार्य सत्र के दौरान छोटी टीम के साथ एक किराये का GPU साझा करने के लिए बेहतरीन—बिल सेकंड के हिसाब से बनता है और बंद करने पर बचा समय लौट आता है। [क्रेडिट, बिलिंग और रिफ़ंड](/hi/renters/billing/) देखें।
+
+## अक्सर पूछे जाने वाले सवाल
+
+### सहेजने के बाद मेरे मॉडल क्यों नहीं दिखे?
+
+जाँचें कि URL के अंत में `/v1` है (`https://gpuflow.app/v1`, न कि `https://gpuflow.app`) और आपका किराया **डैशबोर्ड → वर्तमान किराये** पर अभी सक्रिय है। `/v1/models` को फिर से लोड करने के लिए कनेक्शन के पास रिफ़्रेश आइकन पर क्लिक करें।
+
+### क्या मैं इसके बजाय Ollama कनेक्शन सेटिंग से Open WebUI जोड़ सकता हूँ?
+
+Ollama कनेक्शन नहीं, बल्कि **OpenAI API** कनेक्शन इस्तेमाल करें। GPUFlow एक OpenAI-संगत API (`/v1/models` और `/v1/chat/completions`) प्रदान करता है, जो आपके `gfk_` बियरर टोकन से प्रमाणित होता है।
+
+<Aside type="caution" title="आपके प्रॉम्प्ट किसी दूसरे व्यक्ति के कंप्यूटर पर चलते हैं">
+मॉडल को भेजे गए प्रॉम्प्ट और अपलोड किए गए दस्तावेज़ प्रदाता की मशीन से होकर जाते हैं। किराये के GPU पर गोपनीय फ़ाइलें, पासवर्ड या निजी कुंजियाँ अपलोड न करें।
+</Aside>
+
+कुछ काम नहीं कर रहा? [समस्या ठीक करें](/hi/renters/troubleshooting/) या [अपनी API कुंजी इस्तेमाल करें](/hi/renters/api-quickstart/) देखें।

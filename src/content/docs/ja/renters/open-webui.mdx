@@ -1,0 +1,110 @@
+---
+title: Open WebUI で GPUFlow を使う
+description: Open WebUI に GPUFlow のレンタル GPU を OpenAI 互換 API バックエンドとして接続します。ローカル GPU は不要、定額時間制です。
+sidebar:
+  label: Open WebUI で使う
+  order: 7
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "GPUFlow を使えばローカル GPU なしで Open WebUI を動かせますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "はい。軽量なノート PC、VPS、自宅サーバーなどで Open WebUI を動かし、GPUFlow を OpenAI API 接続（URL: https://gpuflow.app/v1、キー: gfk_ レンタルキー）として追加するだけです。モデルの推論はすべてレンタルした GPU 上で実行されます。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Open WebUI のどこに GPUFlow の URL と API キーを入力しますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Open WebUI で Admin Panel、Settings、Connections の順に開きます。OpenAI API の欄で URL に https://gpuflow.app/v1 を追加して gfk_ キーを貼り付け、Save をクリックします。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Open WebUI はレンタルした GPU のモデルを自動で検出しますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "はい。Open WebUI は gfk_ キーを使って GET https://gpuflow.app/v1/models を呼び出し、そのレンタルで利用可能なすべてのモデルをモデル選択ドロップダウンに自動で読み込みます。"
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+[Open WebUI](https://docs.openwebui.com/) を使えば、どんな軽量マシンでも ChatGPT 風のフル機能インターフェース（チャット履歴、RAG、システムプロンプト、Web 検索）を動かせます。GPU バックエンドは GPUFlow が担います。GPUFlow を **OpenAI API** 接続として追加すると、Open WebUI がレンタル中のモデルを自動で読み込みます。
+
+| 設定 | 値 |
+| --- | --- |
+| 接続タイプ | `OpenAI API` |
+| URL（`OPENAI_API_BASE_URL`） | `https://gpuflow.app/v1` |
+| API キー（`OPENAI_API_KEY`） | **ダッシュボード → 現在のレンタル** のレンタルキー（`gfk_` で始まります） |
+
+## 60 秒で Open WebUI を接続する
+
+<Tabs>
+<TabItem label="Open WebUI の管理画面から">
+
+<Steps>
+
+1. **[GPUFlow マーケットプレイス](https://gpuflow.app/ja/marketplace)でオンラインの GPU をレンタル**し、**ダッシュボード → 現在のレンタル** から `gfk_…` キーをコピーします。
+2. Open WebUI の左下にあるアバターをクリックし、**Admin Panel → Settings → Connections** を開きます。
+3. **OpenAI API** の下で **+** をクリックして接続を追加します。
+   - **URL:** `https://gpuflow.app/v1`
+   - **API Key:** `gfk_…` キーを貼り付け
+4. **確認（更新）**アイコンをクリックして Open WebUI から `/v1/models` に接続できることを確かめ、**Save** をクリックします。
+5. **New Chat** を開き、左上のモデル選択メニューからレンタル GPU のモデルを選びます。
+
+</Steps>
+
+</TabItem>
+<TabItem label="Docker（環境変数）">
+
+GPUFlow レンタルにあらかじめ接続した状態で Open WebUI を起動します。
+
+```bash
+docker run -d -p 3000:8080 \
+  -e OPENAI_API_BASE_URL=https://gpuflow.app/v1 \
+  -e OPENAI_API_KEY=gfk_your_key \
+  -v open-webui:/app/backend/data \
+  --name open-webui \
+  ghcr.io/open-webui/open-webui:main
+```
+
+`http://localhost:3000` を開き、ローカルの管理者ログインを作成して、レンタルした GPU のモデルを選びます。
+
+</TabItem>
+</Tabs>
+
+## 知っておきたいこと
+
+- **モデルの自動検出:** モデル名を手入力する必要はありません。Open WebUI が `https://gpuflow.app/v1/models` から自動で取得します。
+- **レンタルをまたいでもチャット履歴が残る:** Open WebUI はチャットをローカルのボリュームに保存するため、GPUFlow のレンタルを終了して後から新しい `gfk_` キーを貼り付けても、会話履歴はすべてそのまま残ります。
+- **定額の時間料金:** 長時間のリサーチ用チャット、ドキュメントの要約、作業セッション中に小規模チームで 1 台のレンタル GPU を共有する用途に最適です。秒単位で請求され、終了時に未使用分は返金されます。詳しくは[クレジット、請求、返金](/ja/renters/billing/)をご覧ください。
+
+## よくある質問
+
+### 保存してもモデルが表示されないのはなぜですか？
+
+URL の末尾が `/v1` になっているか（`https://gpuflow.app` ではなく `https://gpuflow.app/v1`）、**ダッシュボード → 現在のレンタル** でレンタルがまだ有効になっているか確認してください。接続の横にある更新アイコンをクリックすると `/v1/models` を再読み込みできます。
+
+### 代わりに Ollama 接続の設定で Open WebUI を接続できますか？
+
+Ollama 接続ではなく、**OpenAI API** 接続を使ってください。GPUFlow は `gfk_` ベアラートークンで認証する OpenAI 互換 API（`/v1/models` と `/v1/chat/completions`）を提供しています。
+
+<Aside type="caution" title="プロンプトは他人のコンピューターで処理されます">
+モデルに送信したプロンプトやアップロードしたドキュメントはプロバイダーのマシンを通ります。機密ファイル、パスワード、秘密鍵をレンタル GPU にアップロードしないでください。
+</Aside>
+
+うまく動かない場合は、[問題を解決する](/ja/renters/troubleshooting/)または[API クイックスタート](/ja/renters/api-quickstart/)をご覧ください。

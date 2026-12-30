@@ -1,0 +1,110 @@
+---
+title: استخدام GPUFlow مع Open WebUI
+description: اربط Open WebUI بوحدة GPU مستأجرة على GPUFlow كخادم خلفي متوافق مع OpenAI API دون الحاجة إلى GPU محلي. تسعير ثابت بالساعة.
+sidebar:
+  label: الاستخدام مع Open WebUI
+  order: 7
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "هل يمكنني تشغيل Open WebUI دون GPU محلي باستخدام GPUFlow؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "نعم. شغّل Open WebUI على أي حاسوب محمول خفيف أو خادم VPS أو خادم منزلي واربطه بـ GPUFlow كاتصال OpenAI API (العنوان: https://gpuflow.app/v1، والمفتاح: مفتاح الاستئجار الذي يبدأ بـ gfk_). تتم جميع عمليات تشغيل النموذج على وحدة GPU المستأجرة."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "أين أدخل عنوان GPUFlow ومفتاح API في Open WebUI؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "في Open WebUI، افتح Admin Panel، ثم Settings، ثم Connections. وتحت OpenAI API، أضف https://gpuflow.app/v1 كعنوان URL والصق مفتاح gfk_ الخاص بك، ثم انقر على Save."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "هل سيكتشف Open WebUI النماذج الموجودة على وحدة GPU المستأجرة تلقائياً؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "نعم. يرسل Open WebUI طلب GET إلى https://gpuflow.app/v1/models باستخدام مفتاح gfk_ الخاص بك ويعبّئ قائمة النماذج تلقائياً بكل نموذج متاح في ذلك الاستئجار."
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+يمنحك [Open WebUI](https://docs.openwebui.com/) واجهة كاملة بأسلوب ChatGPT (سجل المحادثات، وRAG، وتعليمات النظام، والبحث في الويب) على أي جهاز خفيف، بينما يوفّر GPUFlow قوة الـ GPU في الخلفية. أضف GPUFlow كاتصال **OpenAI API** وسيحمّل Open WebUI النماذج من استئجارك تلقائياً.
+
+| الإعداد | القيمة |
+| --- | --- |
+| نوع الاتصال | `OpenAI API` |
+| العنوان (`OPENAI_API_BASE_URL`) | `https://gpuflow.app/v1` |
+| مفتاح API (`OPENAI_API_KEY`) | مفتاح الاستئجار من **لوحة التحكم ← الإيجارات الحالية** (يبدأ بـ `gfk_`) |
+
+## ربط Open WebUI في 60 ثانية
+
+<Tabs>
+<TabItem label="من لوحة تحكم Open WebUI">
+
+<Steps>
+
+1. **استأجر وحدة GPU متصلة** من [سوق GPUFlow](https://gpuflow.app/ar/marketplace) وانسخ مفتاح `gfk_…` من **لوحة التحكم ← الإيجارات الحالية**.
+2. في Open WebUI، انقر على صورتك الشخصية في أسفل اليسار وافتح **Admin Panel → Settings → Connections**.
+3. تحت **OpenAI API**، انقر على **+** لإضافة اتصال:
+   - **URL:** `https://gpuflow.app/v1`
+   - **API Key:** الصق مفتاح `gfk_…` الخاص بك
+4. انقر على أيقونة **التحقق (التحديث)** للتأكد من أن Open WebUI يستطيع الوصول إلى `/v1/models`، ثم انقر على **Save**.
+5. ابدأ **New Chat** واختر النموذج من وحدة GPU المستأجرة في قائمة اختيار النماذج بأعلى اليسار.
+
+</Steps>
+
+</TabItem>
+<TabItem label="Docker (متغيرات البيئة)">
+
+شغّل Open WebUI مربوطاً مسبقاً باستئجارك على GPUFlow:
+
+```bash
+docker run -d -p 3000:8080 \
+  -e OPENAI_API_BASE_URL=https://gpuflow.app/v1 \
+  -e OPENAI_API_KEY=gfk_your_key \
+  -v open-webui:/app/backend/data \
+  --name open-webui \
+  ghcr.io/open-webui/open-webui:main
+```
+
+افتح `http://localhost:3000`، وأنشئ حساب المدير المحلي، واختر النموذج الموجود على وحدة GPU المستأجرة.
+
+</TabItem>
+</Tabs>
+
+## من المفيد أن تعرف
+
+- **اكتشاف تلقائي للنماذج:** لا تحتاج إلى كتابة أسماء النماذج يدوياً؛ إذ يجلبها Open WebUI من `https://gpuflow.app/v1/models`.
+- **الاحتفاظ بسجل المحادثات بين الاستئجارات:** بما أن Open WebUI يخزّن المحادثات محلياً في وحدة التخزين (volume) الخاصة به، فإن إنهاء استئجار على GPUFlow ثم لصق مفتاح `gfk_` جديد لاحقاً يحفظ كامل سجل محادثاتك.
+- **تكلفة ثابتة بالساعة:** خيار مثالي لجلسات البحث الطويلة أو تلخيص المستندات أو مشاركة وحدة GPU مستأجرة واحدة مع فريق صغير خلال جلسة عمل — وتُحتسب بالثانية مع إعادة الوقت غير المستخدم عند الإيقاف. راجع [الرصيد والفوترة والاسترداد](/ar/renters/billing/).
+
+## الأسئلة الشائعة
+
+### لماذا لم تظهر النماذج بعد الحفظ؟
+
+تأكد من أن العنوان ينتهي بـ `/v1` (`https://gpuflow.app/v1` وليس `https://gpuflow.app`) وأن استئجارك ما زال نشطاً في **لوحة التحكم ← الإيجارات الحالية**. انقر على أيقونة التحديث بجانب الاتصال لإعادة تحميل `/v1/models`.
+
+### هل يمكنني ربط Open WebUI عبر إعداد اتصال Ollama بدلاً من ذلك؟
+
+استخدم اتصال **OpenAI API** وليس اتصال Ollama. يقدّم GPUFlow واجهة API متوافقة مع OpenAI (`/v1/models` و`/v1/chat/completions`) تتم المصادقة فيها باستخدام رمز `gfk_` كـ bearer token.
+
+<Aside type="caution" title="رسائلك تُعالَج على كمبيوتر شخص آخر">
+تمر الأوامر النصية والمستندات المرفوعة المرسلة إلى النموذج عبر جهاز المزوّد. لا ترفع ملفات سرية أو كلمات مرور أو مفاتيح خاصة إلى وحدة GPU مستأجرة.
+</Aside>
+
+هل هناك ما لا يعمل؟ راجع [حل مشكلة](/ar/renters/troubleshooting/) أو دليل [استخدام مفتاح API](/ar/renters/api-quickstart/).

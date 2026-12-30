@@ -1,0 +1,136 @@
+---
+title: Continue で GPUFlow を使う
+description: VS Code や JetBrains の Continue 拡張機能を設定し、OpenAI 互換 API 経由で GPUFlow のレンタル GPU を使います。定額時間制です。
+sidebar:
+  label: Continue で使う
+  order: 6
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Continue に GPUFlow を追加するにはどうすればよいですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Continue の config.yaml を開き、provider に openai、apiBase に https://gpuflow.app/v1、apiKey に gfk_ レンタルキー、model にレンタル GPU 上で動いているモデル名を指定したモデルエントリを追加します。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "GPUFlow は VS Code と JetBrains のどちらの Continue でも使えますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "はい。Continue は VS Code でも JetBrains IDE でも同じ config.yaml 形式を使うため、まったく同じ GPUFlow 設定がどちらでも動きます。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Continue のチャットやインライン編集に GPUFlow を使えますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "はい。config.yaml の roles に [chat, edit, apply] を設定すると、サイドバーチャット、インライン編集、差分の適用にレンタル GPU を使えます。"
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+[Continue](https://www.continue.dev/) は、VS Code と JetBrains IDE の両方で組み込みの `openai` プロバイダーを使って GPUFlow に接続できます。`apiBase` に `https://gpuflow.app/v1` を指定し、`gfk_` キーを貼り付けるだけで、定額の時間料金のままチャット、インライン編集、差分適用にレンタル GPU を使えます。
+
+| 設定 | 値 |
+| --- | --- |
+| `provider` | `openai` |
+| `apiBase` | `https://gpuflow.app/v1` |
+| `apiKey` | **ダッシュボード → 現在のレンタル** のレンタルキー（`gfk_` で始まります） |
+| `model` | レンタルした GPU 上のモデル（例: `qwen2.5-coder:14b` や `qwen2.5:7b`） |
+
+## 60 秒で Continue を接続する
+
+<Steps>
+
+1. **[GPUFlow マーケットプレイス](https://gpuflow.app/ja/marketplace)でオンラインの GPU をレンタル**し、**ダッシュボード → 現在のレンタル** から `gfk_…` キーをコピーします。
+2. **その GPU で使えるモデル ID を確認します。**
+
+   ```bash
+   curl https://gpuflow.app/v1/models \
+     -H "Authorization: Bearer gfk_your_key"
+   ```
+
+3. **Continue の設定ファイルを開きます**（Continue サイドバーの歯車アイコン → **Open configuration file**）。
+4. **`models` の下に GPUFlow を追加します。**
+
+</Steps>
+
+<Tabs>
+<TabItem label="config.yaml（現行）">
+
+```yaml
+name: Local Config
+version: 1.0.0
+schema: v1
+
+models:
+  - name: GPUFlow (Qwen 2.5 Coder 14B)
+    provider: openai
+    model: qwen2.5-coder:14b
+    apiBase: https://gpuflow.app/v1
+    apiKey: gfk_your_key
+    roles:
+      - chat
+      - edit
+      - apply
+```
+
+</TabItem>
+<TabItem label="config.json（旧形式）">
+
+```json
+{
+  "models": [
+    {
+      "title": "GPUFlow (Qwen 2.5 Coder 14B)",
+      "provider": "openai",
+      "model": "qwen2.5-coder:14b",
+      "apiBase": "https://gpuflow.app/v1",
+      "apiKey": "gfk_your_key"
+    }
+  ]
+}
+```
+
+</TabItem>
+</Tabs>
+
+ファイルを保存し、Continue のモデル選択メニューから **GPUFlow** を選べば、チャットやインライン編集（`Cmd/Ctrl + I`）をすぐに始められます。
+
+## 時間制 GPU が Continue と相性が良い理由
+
+Continue で `@codebase` や `@files`、複数ターンのインライン編集を使うと、各リクエストに大量のコンテキストが含まれます。GPUFlow なら定額の時間料金（秒単位の請求で、終了時に未使用分は返金）なので、長時間のコーディング後に予想外のトークン請求が来る心配がありません。詳しくは[クレジット、請求、返金](/ja/renters/billing/)をご覧ください。
+
+## よくある質問
+
+### VS Code だけでなく JetBrains IDE でも使えますか？
+
+はい。Continue は VS Code と JetBrains（IntelliJ、PyCharm、WebStorm、GoLand、RustRover）で同じ `config.yaml` スキーマを共有しています。
+
+### リモートの GPUFlow レンタルで `autocomplete` を有効にすべきですか？
+
+`roles` に `autocomplete` を追加すること自体は可能ですが、タブ補完はほぼ毎回のキー入力でリクエストを飛ばします。快適な使い心地のため（また出品の 1 分あたりのリクエスト上限内に余裕を持って収めるため）にも、GPUFlow は `chat`、`edit`、`apply` に使うのがおすすめです。
+
+### レンタルの期限が切れるとどうなりますか？
+
+レンタル終了と同時に `gfk_` キーは使えなくなります。新しくレンタルを開始し、`config.yaml` の `apiKey`（別の GPU を選んだ場合は `model` も）を書き換えてください。
+
+<Aside type="caution" title="プロンプトは他人のコンピューターで処理されます">
+Continue から送信したコード片はプロバイダーのマシンを通ります。`.env` ファイル、API シークレット、認証情報はプロンプトに含めないでください。
+</Aside>
+
+うまく動かない場合は、[問題を解決する](/ja/renters/troubleshooting/)または[API クイックスタート](/ja/renters/api-quickstart/)をご覧ください。

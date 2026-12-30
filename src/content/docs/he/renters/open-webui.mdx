@@ -1,0 +1,110 @@
+---
+title: שימוש ב-GPUFlow עם Open WebUI
+description: חברו את Open WebUI ל-GPU מושכר ב-GPUFlow בתור שרת אחורי תואם OpenAI API — ללא צורך ב-GPU מקומי. תמחור שעתי קבוע.
+sidebar:
+  label: שימוש עם Open WebUI
+  order: 7
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "האם אפשר להריץ את Open WebUI בלי GPU מקומי בעזרת GPUFlow?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "כן. הריצו את Open WebUI על כל מחשב נייד קל, VPS או שרת ביתי וחברו אותו ל-GPUFlow בתור חיבור OpenAI API (כתובת URL: https://gpuflow.app/v1, מפתח: מפתח ההשכרה שלכם שמתחיל ב-gfk_). כל הסקת המודל רצה על ה-GPU ששכרתם."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "איפה מזינים את כתובת ה-URL ומפתח ה-API של GPUFlow בתוך Open WebUI?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ב-Open WebUI פתחו את Admin Panel, לאחר מכן Settings ולאחר מכן Connections. תחת OpenAI API הוסיפו את https://gpuflow.app/v1 בתור ה-URL, הדביקו את מפתח ה-gfk_ שלכם ולחצו Save."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "האם Open WebUI יזהה אוטומטית את המודלים שעל ה-GPU ששכרתי?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "כן. Open WebUI שולח בקשת GET אל https://gpuflow.app/v1/models עם מפתח ה-gfk_ שלכם וממלא אוטומטית את תפריט בחירת המודלים בכל המודלים הזמינים בהשכרה הזו."
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+[Open WebUI](https://docs.openwebui.com/) נותן לכם ממשק מלא בסגנון ChatGPT (היסטוריית צ'אט, RAG, פרומפטי מערכת, חיפוש ברשת) על כל מכונה קלה, בזמן ש-GPUFlow מספק את כוח ה-GPU מאחורי הקלעים. הוסיפו את GPUFlow בתור חיבור **OpenAI API**, ו-Open WebUI יטען אוטומטית את המודלים מההשכרה שלכם.
+
+| הגדרה | ערך |
+| --- | --- |
+| סוג החיבור | `OpenAI API` |
+| URL (`OPENAI_API_BASE_URL`) | `https://gpuflow.app/v1` |
+| API Key (`OPENAI_API_KEY`) | מפתח ההשכרה שלכם מתוך **לוח מחוונים ← השכרות נוכחיות** (מתחיל ב-`gfk_`) |
+
+## חיבור Open WebUI תוך 60 שניות
+
+<Tabs>
+<TabItem label="בלוח הבקרה של Open WebUI">
+
+<Steps>
+
+1. **שכרו GPU מחובר** ב[זירת השוק של GPUFlow](https://gpuflow.app/he/marketplace) והעתיקו את מפתח ה-`gfk_…` שלכם מתוך **לוח מחוונים ← השכרות נוכחיות**.
+2. ב-Open WebUI, לחצו על האווטאר שלכם בפינה השמאלית התחתונה ופתחו **Admin Panel → Settings → Connections**.
+3. תחת **OpenAI API**, לחצו על **+** כדי להוסיף חיבור:
+   - **URL:** `https://gpuflow.app/v1`
+   - **API Key:** הדביקו את מפתח ה-`gfk_…` שלכם
+4. לחצו על סמל ה**אימות (רענון)** כדי לוודא ש-Open WebUI מצליח להגיע ל-`/v1/models`, ואז לחצו על **Save**.
+5. פתחו **New Chat** ובחרו את המודל מה-GPU ששכרתם בבורר המודלים בפינה השמאלית העליונה.
+
+</Steps>
+
+</TabItem>
+<TabItem label="Docker (משתני סביבה)">
+
+הפעילו את Open WebUI כשהוא כבר מחובר להשכרת ה-GPUFlow שלכם:
+
+```bash
+docker run -d -p 3000:8080 \
+  -e OPENAI_API_BASE_URL=https://gpuflow.app/v1 \
+  -e OPENAI_API_KEY=gfk_your_key \
+  -v open-webui:/app/backend/data \
+  --name open-webui \
+  ghcr.io/open-webui/open-webui:main
+```
+
+פתחו את `http://localhost:3000`, צרו משתמש מנהל מקומי ובחרו את המודל של ה-GPU ששכרתם.
+
+</TabItem>
+</Tabs>
+
+## כדאי לדעת
+
+- **גילוי מודלים אוטומטי:** אין צורך להקליד שמות מודלים ידנית — Open WebUI שולף אותם מתוך `https://gpuflow.app/v1/models`.
+- **שמירת היסטוריית הצ'אט בין השכרות:** מכיוון ש-Open WebUI שומר את השיחות מקומית ב-volume שלו, סיום של השכרת GPUFlow אחת והדבקת מפתח `gfk_` חדש בהמשך שומרים על כל היסטוריית השיחות שלכם.
+- **עלות שעתית קבועה:** אידיאלי לשיחות מחקר ארוכות, סיכום מסמכים או שיתוף GPU מושכר אחד עם צוות קטן במהלך סשן עבודה — בחיוב לפי שנייה, עם החזר על זמן שלא נוצל כשמפסיקים. ראו [קרדיטים, חיובים והחזרים](/he/renters/billing/).
+
+## שאלות נפוצות
+
+### למה המודלים שלי לא הופיעו אחרי השמירה?
+
+ודאו שה-URL מסתיים ב-`/v1` (`https://gpuflow.app/v1`, ולא `https://gpuflow.app`) ושההשכרה שלכם עדיין פעילה ב-**לוח מחוונים ← השכרות נוכחיות**. לחצו על סמל הרענון ליד החיבור כדי לטעון מחדש את `/v1/models`.
+
+### האם אפשר לחבר את Open WebUI דרך הגדרת החיבור של Ollama במקום?
+
+השתמשו בחיבור **OpenAI API**, לא בחיבור Ollama. GPUFlow חושף API תואם OpenAI (`/v1/models` ו-`/v1/chat/completions`) שמאומת באמצעות אסימון ה-bearer `gfk_` שלכם.
+
+<Aside type="caution" title="הפרומפטים שלכם רצים על המחשב של מישהו אחר">
+פרומפטים ומסמכים שהועלו ונשלחים למודל עוברים דרך המכונה של הספק. אל תעלו קבצים סודיים, סיסמאות או מפתחות פרטיים ל-GPU מושכר.
+</Aside>
+
+משהו לא עובד? ראו [פתרון בעיות](/he/renters/troubleshooting/) או את המדריך [שימוש במפתח ה-API](/he/renters/api-quickstart/).

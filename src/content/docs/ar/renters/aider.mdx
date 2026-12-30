@@ -1,0 +1,132 @@
+---
+title: استخدام GPUFlow مع Aider
+description: شغّل Aider على وحدة GPU مستأجرة عبر GPUFlow باستخدام OPENAI_API_BASE ومفتاح API الذي يبدأ بـ gfk_. تسعير ثابت بالساعة للبرمجة التشاركية بالذكاء الاصطناعي من الطرفية.
+sidebar:
+  label: الاستخدام مع Aider
+  order: 5
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "كيف أربط Aider بـ GPUFlow؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "اضبط OPENAI_API_BASE=https://gpuflow.app/v1 وOPENAI_API_KEY على مفتاح الاستئجار الذي يبدأ بـ gfk_، ثم شغّل aider مع الخيار --model openai/<model-name>، مثل aider --model openai/qwen2.5-coder:14b."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "لماذا يحتاج Aider إلى البادئة openai/ قبل اسم النموذج؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "يستخدم Aider مكتبة LiteLLM داخلياً لتوجيه أسماء النماذج. وإضافة البادئة openai/ قبل معرّف النموذج تخبر Aider بإرسال الطلبات إلى نقطة النهاية المخصصة OPENAI_API_BASE باستخدام بروتوكول OpenAI لإكمال المحادثات."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "هل تشغيل Aider على وحدة GPU بالساعة أوفر من واجهات API التي تحاسب بالتوكن؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "في جلسات البرمجة المكثفة متعددة الملفات حيث يرسل Aider خرائط المستودع والفروقات مع كل تعديل، يجنّبك استئجار GPUFlow بالسعر الثابت بالساعة تكاليف التوكنات. أنت تدفع فقط مقابل الوقت الذي يكون فيه الاستئجار نشطاً، ويُحتسب بالثانية."
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+يمكنك توجيه [Aider](https://aider.chat/) إلى أي استئجار على GPUFlow عبر متغيرات البيئة المتوافقة مع OpenAI. اضبط `OPENAI_API_BASE` على `https://gpuflow.app/v1`، ومرّر مفتاح `gfk_` في `OPENAI_API_KEY`، وأضف البادئة `openai/` قبل اسم النموذج.
+
+| الإعداد | القيمة |
+| --- | --- |
+| `OPENAI_API_BASE` | `https://gpuflow.app/v1` |
+| `OPENAI_API_KEY` | مفتاح الاستئجار من **لوحة التحكم ← الإيجارات الحالية** (يبدأ بـ `gfk_`) |
+| `--model` | `openai/<model-id>` (مثل `openai/qwen2.5-coder:14b`) |
+
+## ربط Aider في 60 ثانية
+
+<Steps>
+
+1. **استأجر وحدة GPU متصلة** من [سوق GPUFlow](https://gpuflow.app/ar/marketplace) وانسخ مفتاح `gfk_…` من **لوحة التحكم ← الإيجارات الحالية**.
+2. **تحقق من اسم النموذج الدقيق** في استئجارك:
+
+   ```bash
+   curl https://gpuflow.app/v1/models \
+     -H "Authorization: Bearer gfk_your_key"
+   ```
+
+3. **شغّل Aider** مع وضع البادئة `openai/` قبل قيمة `id` للنموذج:
+
+</Steps>
+
+<Tabs>
+<TabItem label="Linux / macOS">
+
+```bash
+export OPENAI_API_BASE="https://gpuflow.app/v1"
+export OPENAI_API_KEY="gfk_your_key"
+aider --model openai/qwen2.5-coder:14b
+```
+
+</TabItem>
+<TabItem label="Windows (PowerShell)">
+
+```powershell
+$env:OPENAI_API_BASE = "https://gpuflow.app/v1"
+$env:OPENAI_API_KEY = "gfk_your_key"
+aider --model openai/qwen2.5-coder:14b
+```
+
+</TabItem>
+<TabItem label=".aider.conf.yml">
+
+ضع هذا الملف في جذر المشروع أو في مجلدك الرئيسي (ولا ترفع مفتاحك إلى git):
+
+```yaml
+openai-api-base: https://gpuflow.app/v1
+openai-api-key: gfk_your_key
+model: openai/qwen2.5-coder:14b
+```
+
+بعد ذلك شغّل `aider` دون أي خيارات إضافية.
+
+</TabItem>
+</Tabs>
+
+## نصائح لنتائج أفضل مع Aider
+
+- **استخدم البادئة `openai/`:** دون `openai/` قد يرفض Aider وسم Ollama مثل `qwen2.5-coder:14b` باعتباره مزوّداً غير معروف.
+- **حافظ على تركيز `/add`:** تعمل النماذج مفتوحة الأوزان الأصغر حجماً (7B–14B) بأفضل أداء عندما تضيف فقط الملفات الـ 2 إلى 5 المرتبطة بالتعديل الحالي.
+- **تجاهل تحذيرات النموذج غير المعروف:** إذا نبّهك Aider إلى أنه لا يعرف تسعير التوكنات للنموذج `openai/qwen2.5-coder:14b`، فهذا طبيعي تماماً؛ لأن GPUFlow يحاسب بالساعة وليس بالتوكن.
+
+## أحجام GPU الموصى بها لـ Aider
+
+| ذاكرة VRAM لوحدة GPU | نماذج جيدة لـ Aider | الأنسب لـ |
+| --- | --- | --- |
+| 8–12 GB | `qwen2.5-coder:7b`, `qwen2.5:7b` | السكربتات الصغيرة، التعديلات المحددة، اختبارات الوحدة |
+| 16 GB | `qwen2.5-coder:14b`, `deepseek-r1:14b` | تطوير الميزات عبر عدة ملفات وإعادة الهيكلة |
+| 24 GB+ | `qwen2.5-coder:32b`, `deepseek-r1:32b` | المستودعات الأكبر والتعديلات المعقدة |
+
+## الأسئلة الشائعة
+
+### لماذا يحتاج Aider إلى البادئة `openai/`؟
+
+يوجّه Aider الطلبات عبر LiteLLM. وإضافة البادئة `openai/` قبل معرّف النموذج تخبر LiteLLM بإرسال الطلب إلى `OPENAI_API_BASE` (`https://gpuflow.app/v1`) كطلب إكمال محادثة متوافق مع OpenAI.
+
+### هل يمكنني إيقاف الدفع فور انتهائي من البرمجة؟
+
+نعم. أنهِ الاستئجار من **لوحة التحكم ← الإيجارات الحالية** عند إغلاق Aider. يحاسب GPUFlow بالثانية (بحد أدنى دقيقة واحدة) ويعيد أي رصيد محجوز غير مستخدم فوراً. راجع [الرصيد والفوترة والاسترداد](/ar/renters/billing/).
+
+<Aside type="caution" title="رسائلك تُعالَج على كمبيوتر شخص آخر">
+الملفات التي تضيفها إلى Aider تُرسل إلى وحدة GPU الخاصة بالمزوّد. أبقِ ملفات `.env` ومفاتيح API والأسرار الخاصة خارج سياق محادثة Aider (استخدم `.aiderignore`).
+</Aside>
+
+هل هناك ما لا يعمل؟ راجع [حل مشكلة](/ar/renters/troubleshooting/) أو دليل [استخدام مفتاح API](/ar/renters/api-quickstart/).

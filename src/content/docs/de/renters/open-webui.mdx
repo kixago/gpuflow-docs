@@ -1,0 +1,110 @@
+---
+title: GPUFlow mit Open WebUI verwenden
+description: Verbinden Sie Open WebUI als OpenAI-kompatibles API-Backend mit einer gemieteten GPU auf GPUFlow – ganz ohne lokale GPU. Fester Stundensatz.
+sidebar:
+  label: Mit Open WebUI verwenden
+  order: 7
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Kann ich Open WebUI mit GPUFlow ohne lokale GPU betreiben?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ja. Betreiben Sie Open WebUI auf einem beliebigen leichten Laptop, VPS oder Homelab-Rechner und verbinden Sie es als OpenAI-API-Verbindung mit GPUFlow (URL: https://gpuflow.app/v1, Schlüssel: Ihr gfk_-Mietschlüssel). Die gesamte Modell-Inferenz läuft auf Ihrer gemieteten GPU."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Wo trage ich die GPUFlow-URL und den API-Schlüssel in Open WebUI ein?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Öffnen Sie in Open WebUI Admin Panel, dann Settings und dann Connections. Fügen Sie unter OpenAI API die URL https://gpuflow.app/v1 und Ihren gfk_-Schlüssel hinzu und klicken Sie auf Save."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Erkennt Open WebUI die Modelle auf meiner gemieteten GPU automatisch?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ja. Open WebUI ruft GET https://gpuflow.app/v1/models mit Ihrem gfk_-Schlüssel ab und füllt die Modellauswahl automatisch mit allen Modellen, die auf dieser Miete verfügbar sind."
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+[Open WebUI](https://docs.openwebui.com/) bietet eine vollständige Oberfläche im Stil von ChatGPT (Chatverlauf, RAG, System-Prompts, Websuche) auf jedem leichten Rechner, während GPUFlow das GPU-Backend bereitstellt. Fügen Sie GPUFlow als **OpenAI API**-Verbindung hinzu, und Open WebUI lädt die Modelle Ihrer Miete automatisch.
+
+| Einstellung | Wert |
+| --- | --- |
+| Verbindungstyp | `OpenAI API` |
+| URL (`OPENAI_API_BASE_URL`) | `https://gpuflow.app/v1` |
+| API-Schlüssel (`OPENAI_API_KEY`) | Ihr Mietschlüssel unter **Dashboard → Aktuelle Mieten** (beginnt mit `gfk_`) |
+
+## Open WebUI in 60 Sekunden verbinden
+
+<Tabs>
+<TabItem label="Im Open WebUI-Dashboard">
+
+<Steps>
+
+1. **Mieten Sie eine aktive GPU** auf dem [GPUFlow-Marktplatz](https://gpuflow.app/de/marketplace) und kopieren Sie Ihren `gfk_…`-Schlüssel unter **Dashboard → Aktuelle Mieten**.
+2. Klicken Sie in Open WebUI unten links auf Ihren Avatar und öffnen Sie **Admin Panel → Settings → Connections**.
+3. Klicken Sie unter **OpenAI API** auf **+**, um eine Verbindung hinzuzufügen:
+   - **URL:** `https://gpuflow.app/v1`
+   - **API Key:** Ihren `gfk_…`-Schlüssel einfügen
+4. Klicken Sie auf das **Prüfen-(Aktualisieren-)**Symbol, um zu bestätigen, dass Open WebUI `/v1/models` erreicht, und klicken Sie dann auf **Save**.
+5. Starten Sie einen **New Chat** und wählen Sie oben links das Modell Ihrer gemieteten GPU aus.
+
+</Steps>
+
+</TabItem>
+<TabItem label="Docker (Umgebungsvariablen)">
+
+Starten Sie Open WebUI direkt vorkonfiguriert für Ihre GPUFlow-Miete:
+
+```bash
+docker run -d -p 3000:8080 \
+  -e OPENAI_API_BASE_URL=https://gpuflow.app/v1 \
+  -e OPENAI_API_KEY=gfk_your_key \
+  -v open-webui:/app/backend/data \
+  --name open-webui \
+  ghcr.io/open-webui/open-webui:main
+```
+
+Öffnen Sie `http://localhost:3000`, legen Sie Ihr lokales Admin-Konto an und wählen Sie das Modell der gemieteten GPU aus.
+
+</TabItem>
+</Tabs>
+
+## Gut zu wissen
+
+- **Automatische Modellerkennung:** Sie müssen keine Modellnamen von Hand eintippen – Open WebUI lädt sie über `https://gpuflow.app/v1/models`.
+- **Chatverlauf über Mieten hinweg behalten:** Da Open WebUI Chats lokal im eigenen Volume speichert, bleibt Ihr gesamter Gesprächsverlauf erhalten, wenn Sie eine GPUFlow-Miete beenden und später einen neuen `gfk_`-Schlüssel einfügen.
+- **Fester Stundensatz:** Ideal für lange Recherche-Chats, Dokumentzusammenfassungen oder um eine einzelne gemietete GPU während einer Arbeitssitzung im kleinen Team zu teilen – sekundengenau abgerechnet, mit Erstattung nicht genutzter Zeit beim Beenden. Siehe [Credits, Abrechnung und Erstattungen](/de/renters/billing/).
+
+## Häufig gestellte Fragen
+
+### Warum erscheinen meine Modelle nach dem Speichern nicht?
+
+Prüfen Sie, ob die URL auf `/v1` endet (`https://gpuflow.app/v1`, nicht `https://gpuflow.app`) und ob Ihre Miete unter **Dashboard → Aktuelle Mieten** noch aktiv ist. Klicken Sie auf das Aktualisieren-Symbol neben der Verbindung, um `/v1/models` neu zu laden.
+
+### Kann ich Open WebUI stattdessen über die Ollama-Verbindung einrichten?
+
+Nutzen Sie die **OpenAI API**-Verbindung, nicht die Ollama-Verbindung. GPUFlow stellt eine OpenAI-kompatible API (`/v1/models` und `/v1/chat/completions`) bereit, die mit Ihrem `gfk_`-Bearer-Token authentifiziert wird.
+
+<Aside type="caution" title="Ihre Prompts laufen auf dem privaten Rechner eines anderen">
+Prompts und hochgeladene Dokumente, die an das Modell gesendet werden, gehen über den Rechner des Anbieters. Laden Sie keine vertraulichen Dateien, Passwörter oder privaten Schlüssel auf eine gemietete GPU hoch.
+</Aside>
+
+Etwas funktioniert nicht? Lesen Sie [Ein Problem lösen](/de/renters/troubleshooting/) oder [Ihren API-Schlüssel verwenden](/de/renters/api-quickstart/).

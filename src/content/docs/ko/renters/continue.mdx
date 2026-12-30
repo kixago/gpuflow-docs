@@ -1,0 +1,136 @@
+---
+title: Continue에서 GPUFlow 사용하기
+description: VS Code나 JetBrains의 Continue 확장 프로그램에서 OpenAI 호환 API로 GPUFlow 대여 GPU를 사용하도록 설정하세요. 고정 시간제 과금입니다.
+sidebar:
+  label: Continue에서 사용하기
+  order: 6
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Continue에 GPUFlow를 어떻게 추가하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Continue의 config.yaml을 열고 provider: openai, apiBase: https://gpuflow.app/v1, apiKey에 gfk_ 대여 키, model에 대여한 GPU에서 실행 중인 모델 이름을 넣은 모델 항목을 추가하세요."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "GPUFlow는 VS Code와 JetBrains의 Continue에서 모두 작동하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "네. Continue는 VS Code와 JetBrains IDE에서 같은 config.yaml 형식을 쓰므로 완전히 같은 GPUFlow 설정이 양쪽 모두에서 작동합니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Continue의 채팅과 인라인 편집에 GPUFlow를 쓸 수 있나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "네. config.yaml에서 roles를 [chat, edit, apply]로 설정하면 사이드바 채팅, 인라인 편집, diff 적용에 대여한 GPU를 사용할 수 있습니다."
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+[Continue](https://www.continue.dev/)는 VS Code와 JetBrains IDE 모두에서 내장 `openai` 공급자를 통해 GPUFlow에 연결됩니다. `apiBase`를 `https://gpuflow.app/v1`로 지정하고 `gfk_` 키를 붙여 넣으면 고정 시간제 요금으로 대여한 GPU에서 채팅, 인라인 편집, diff 적용을 쓸 수 있습니다.
+
+| 설정 | 값 |
+| --- | --- |
+| `provider` | `openai` |
+| `apiBase` | `https://gpuflow.app/v1` |
+| `apiKey` | **대시보드 → 현재 대여**의 대여 키(`gfk_`로 시작) |
+| `model` | 대여한 GPU에 있는 모델(예: `qwen2.5-coder:14b` 또는 `qwen2.5:7b`) |
+
+## 60초 만에 Continue 연결하기
+
+<Steps>
+
+1. **[GPUFlow 마켓플레이스](https://gpuflow.app/ko/marketplace)에서 온라인 GPU를 대여**하고 **대시보드 → 현재 대여**에서 `gfk_…` 키를 복사합니다.
+2. **해당 GPU에서 쓸 수 있는 모델 ID를 확인합니다:**
+
+   ```bash
+   curl https://gpuflow.app/v1/models \
+     -H "Authorization: Bearer gfk_your_key"
+   ```
+
+3. **Continue 설정 파일을 엽니다**(Continue 사이드바의 톱니바퀴 아이콘 → **Open configuration file**).
+4. **`models` 아래에 GPUFlow를 추가합니다:**
+
+</Steps>
+
+<Tabs>
+<TabItem label="config.yaml (현재)">
+
+```yaml
+name: Local Config
+version: 1.0.0
+schema: v1
+
+models:
+  - name: GPUFlow (Qwen 2.5 Coder 14B)
+    provider: openai
+    model: qwen2.5-coder:14b
+    apiBase: https://gpuflow.app/v1
+    apiKey: gfk_your_key
+    roles:
+      - chat
+      - edit
+      - apply
+```
+
+</TabItem>
+<TabItem label="config.json (구버전)">
+
+```json
+{
+  "models": [
+    {
+      "title": "GPUFlow (Qwen 2.5 Coder 14B)",
+      "provider": "openai",
+      "model": "qwen2.5-coder:14b",
+      "apiBase": "https://gpuflow.app/v1",
+      "apiKey": "gfk_your_key"
+    }
+  ]
+}
+```
+
+</TabItem>
+</Tabs>
+
+파일을 저장하고 Continue의 모델 선택기에서 **GPUFlow**를 고른 뒤 채팅이나 인라인 편집(`Cmd/Ctrl + I`)을 시작하세요.
+
+## 시간제 GPU가 Continue와 잘 맞는 이유
+
+Continue에서 `@codebase`, `@files`, 또는 여러 턴에 걸친 인라인 편집을 쓰면 매 요청마다 많은 컨텍스트가 함께 전송됩니다. GPUFlow를 쓰면 고정 시간제 요금(초 단위 청구, 종료 시 미사용 시간 환불)만 내므로 긴 코딩 세션 끝에 예상치 못한 토큰 요금이 나올 일이 없습니다. [크레딧, 결제, 환불](/ko/renters/billing/)을 참고하세요.
+
+## 자주 묻는 질문
+
+### VS Code뿐만 아니라 JetBrains IDE에서도 작동하나요?
+
+네. Continue는 VS Code와 JetBrains(IntelliJ, PyCharm, WebStorm, GoLand, RustRover)에서 같은 `config.yaml` 스키마를 사용합니다.
+
+### 원격 GPUFlow 대여에서 `autocomplete`를 켜도 되나요?
+
+`roles`에 `autocomplete`를 추가할 수는 있지만, 탭 자동 완성은 거의 모든 키 입력마다 요청을 보냅니다. 가장 쾌적하게 쓰고 등록 상품의 분당 요청 한도 안에 여유 있게 머무르려면 GPUFlow는 `chat`, `edit`, `apply` 용도로 쓰는 것이 좋습니다.
+
+### 대여가 만료되면 어떻게 되나요?
+
+대여가 끝나면 `gfk_` 키가 작동을 멈춥니다. 새로 대여를 시작하고 `config.yaml`에서 `apiKey`(다른 GPU를 골랐다면 `model`도 함께)를 바꾸세요.
+
+<Aside type="caution" title="프롬프트는 다른 사람의 컴퓨터에서 실행됩니다">
+Continue로 보내는 코드 조각은 제공자의 머신을 거칩니다. `.env` 파일, API 시크릿, 자격 증명은 프롬프트에 넣지 마세요.
+</Aside>
+
+잘 안 되나요? [문제 해결](/ko/renters/troubleshooting/) 또는 [API 빠른 시작](/ko/renters/api-quickstart/)을 참고하세요.
