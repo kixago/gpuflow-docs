@@ -1,0 +1,110 @@
+---
+title: Use GPUFlow with Open WebUI
+description: Connect Open WebUI to a rented GPU on GPUFlow as an OpenAI-compatible API backend—no local GPU required. Flat hourly pricing.
+sidebar:
+  label: Use with Open WebUI
+  order: 7
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I run Open WebUI without a local GPU using GPUFlow?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Run Open WebUI on any lightweight laptop, VPS, or homelab box and connect it to GPUFlow as an OpenAI API connection (URL: https://gpuflow.app/v1, key: your gfk_ rental key). All model inference runs on your rented GPU."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where do I enter the GPUFlow URL and API key in Open WebUI?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In Open WebUI, open Admin Panel, then Settings, then Connections. Under OpenAI API, add https://gpuflow.app/v1 as the URL and paste your gfk_ key, then click Save."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will Open WebUI automatically detect the models on my rented GPU?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Open WebUI calls GET https://gpuflow.app/v1/models with your gfk_ key and automatically populates the model dropdown with every model available on that rental."
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+[Open WebUI](https://docs.openwebui.com/) gives you a full ChatGPT-style interface (chat history, RAG, system prompts, web search) on any lightweight machine, while GPUFlow supplies the GPU backend. Add GPUFlow as an **OpenAI API** connection and Open WebUI automatically loads the models from your rental.
+
+| Setting | Value |
+| --- | --- |
+| Connection type | `OpenAI API` |
+| URL (`OPENAI_API_BASE_URL`) | `https://gpuflow.app/v1` |
+| API Key (`OPENAI_API_KEY`) | Your rental key from **Dashboard → Current Rentals** (starts with `gfk_`) |
+
+## Connect Open WebUI in 60 seconds
+
+<Tabs>
+<TabItem label="In the Open WebUI dashboard">
+
+<Steps>
+
+1. **Rent an online GPU** on the [GPUFlow marketplace](https://gpuflow.app/en/marketplace) and copy your `gfk_…` key from **Dashboard → Current Rentals**.
+2. In Open WebUI, click your avatar in the bottom-left and open **Admin Panel → Settings → Connections**.
+3. Under **OpenAI API**, click **+** to add a connection:
+   - **URL:** `https://gpuflow.app/v1`
+   - **API Key:** paste your `gfk_…` key
+4. Click the **verify (refresh)** icon to confirm Open WebUI can reach `/v1/models`, then click **Save**.
+5. Start a **New Chat** and pick the model from your rented GPU in the top-left model selector.
+
+</Steps>
+
+</TabItem>
+<TabItem label="Docker (environment variables)">
+
+Start Open WebUI pre-wired to your GPUFlow rental:
+
+```bash
+docker run -d -p 3000:8080 \
+  -e OPENAI_API_BASE_URL=https://gpuflow.app/v1 \
+  -e OPENAI_API_KEY=gfk_your_key \
+  -v open-webui:/app/backend/data \
+  --name open-webui \
+  ghcr.io/open-webui/open-webui:main
+```
+
+Open `http://localhost:3000`, create your local admin login, and select the rented GPU's model.
+
+</TabItem>
+</Tabs>
+
+## Good to know
+
+- **Automatic model discovery:** You don't need to type model names manually—Open WebUI fetches them from `https://gpuflow.app/v1/models`.
+- **Keep your chat history across rentals:** Because Open WebUI stores chats locally in its own volume, ending one GPUFlow rental and pasting a new `gfk_` key later preserves your full conversation history.
+- **Flat hourly cost:** Ideal for long research chats, document summarization, or sharing a single rented GPU with a small team during a work session—billed to the second, with unused time refunded when you stop. See [credits, billing and refunds](/renters/billing/).
+
+## Frequently asked questions
+
+### Why didn't my models show up after saving?
+
+Double-check that the URL ends with `/v1` (`https://gpuflow.app/v1`, not `https://gpuflow.app`) and that your rental is still active on **Dashboard → Current Rentals**. Click the refresh icon next to the connection to reload `/v1/models`.
+
+### Can I connect Open WebUI via the Ollama connection setting instead?
+
+Use the **OpenAI API** connection, not the Ollama connection. GPUFlow exposes an OpenAI-compatible API (`/v1/models` and `/v1/chat/completions`) authenticated with your `gfk_` bearer token.
+
+<Aside type="caution" title="Your prompts run on someone's own computer">
+Prompts and uploaded documents sent to the model pass through the provider's machine. Don't upload confidential files, passwords, or private keys to a rented GPU.
+</Aside>
+
+Something not working? See [fix a problem](/renters/troubleshooting/) or the [API quickstart](/renters/api-quickstart/).

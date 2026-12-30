@@ -1,0 +1,119 @@
+---
+title: Use GPUFlow with Cline and Roo Code
+description: Connect Cline or Roo Code in VS Code to a rented GPU on GPUFlow using the OpenAI-compatible API. Flat hourly pricing with no per-token bills.
+sidebar:
+  label: Use with Cline & Roo Code
+  order: 4
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does Cline or Roo Code work with GPUFlow?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Both Cline and Roo Code support any OpenAI-compatible API. Choose OpenAI Compatible as the provider, set the Base URL to https://gpuflow.app/v1, paste your gfk_ API key, and enter the model name running on your rented GPU."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why use an hourly GPU instead of per-token APIs with Cline or Roo Code?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Agentic coding extensions resend your repo context, tool definitions, and diff history on every turn. Per-token APIs charge for those repeated input tokens every step, while a GPUFlow rental bills a flat hourly rate to the second regardless of how many tokens you send."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which GPU and model should I rent for Cline or Roo Code?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For coding tasks, rent a 16 GB or 24 GB GPU running a tool-capable coding model such as qwen2.5-coder:14b, qwen2.5-coder:32b, or qwen3.5. Smaller 7B-8B models work on 8-12 GB cards for lighter edits."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens when my GPUFlow rental ends?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Your gfk_ API key expires when the rental ends and unused booked time is automatically refunded to your credits. Start a new rental and paste the new key into Cline or Roo Code settings to continue."
+            }
+          }
+        ]
+      }
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+Cline and Roo Code both work with GPUFlow out of the box through their **OpenAI Compatible** provider setting. You rent a GPU by the hour on [gpuflow.app](https://gpuflow.app/en/marketplace), paste three values into VS Code, and run unlimited coding turns with no per-token meter.
+
+| Setting | Value |
+| --- | --- |
+| API Provider | `OpenAI Compatible` |
+| Base URL | `https://gpuflow.app/v1` |
+| API Key | Your rental key from **Dashboard → Current Rentals** (starts with `gfk_`) |
+| Model ID | The model on your rented GPU (for example `qwen2.5-coder:14b` or `qwen2.5:7b`) |
+
+## Set up Cline or Roo Code in 60 seconds
+
+<Steps>
+
+1. **Rent a GPU on GPUFlow.** Pick an online GPU on the [marketplace](https://gpuflow.app/en/marketplace) with the model you want to run (check the listing's loaded models before starting). Copy your `gfk_…` key from **Dashboard → Current Rentals**.
+2. **Confirm the exact model name.** If you aren't sure of the tag, query `/v1/models` once:
+
+   ```bash
+   curl https://gpuflow.app/v1/models \
+     -H "Authorization: Bearer gfk_your_key"
+   ```
+
+3. **Open Cline or Roo Code settings in VS Code.** Click the gear icon in the Cline or Roo Code sidebar.
+4. **Select `OpenAI Compatible`** in the **API Provider** dropdown.
+5. **Fill in the connection fields:**
+   - **Base URL:** `https://gpuflow.app/v1`
+   - **API Key:** paste your `gfk_…` key
+   - **Model ID:** paste the exact model `id` from step 2 (for example `qwen2.5-coder:14b`)
+6. **Save and send a prompt.** Responses stream directly from your rented GPU.
+
+</Steps>
+
+## Recommended GPU sizes for agentic coding
+
+Coding agents send long system prompts, file contents, and multi-step diffs. Larger VRAM lets you run stronger models with a wider context window.
+
+| GPU VRAM | Good models to look for | Best for |
+| --- | --- | --- |
+| 8–12 GB (RTX 3060, RTX 4070) | `qwen2.5:7b`, `qwen2.5-coder:7b` | Quick edits, single-file refactors, docstrings |
+| 16 GB (RTX 4080, RTX 5060 Ti 16GB, Apple M4 16GB) | `qwen2.5-coder:14b`, `deepseek-r1:14b` | Multi-file changes, test writing, daily coding |
+| 24 GB+ (RTX 3090, RTX 4090, RTX 5090, M4/M5 Max) | `qwen2.5-coder:32b`, `deepseek-r1:32b` | Complex refactors, larger context windows |
+
+## Why hourly billing fits Cline and Roo Code
+
+Agentic editors resend the conversation history, tool schemas, and open files on every single iteration. A 20-step refactor can easily burn hundreds of thousands of input tokens on a per-token API.
+
+On GPUFlow, you pay a flat hourly rate (billed to the second, with unused booked time refunded automatically when you stop the rental). Whether you run 5 prompts or 200 prompts in an hour, the price is the same. See [credits, billing and refunds](/renters/billing/) for details.
+
+## Frequently asked questions
+
+### Does Cline or Roo Code work with GPUFlow?
+
+Yes. Both extensions have an **OpenAI Compatible** provider. Set the Base URL to `https://gpuflow.app/v1`, paste your `gfk_` key, and enter the model ID running on your rented GPU.
+
+### What happens if the GPU hits a rate limit during a long loop?
+
+Each listing sets a requests-per-minute and concurrent-request limit. If Cline or Roo Code sends parallel requests faster than the listing allows, GPUFlow returns `429` and the extension retries automatically.
+
+### What happens when my rental ends?
+
+Your `gfk_` key stops working as soon as the rental ends, and any unused booked time goes back into your credits. To keep working, extend the rental before it ends or start a new rental and update the API key in VS Code.
+
+<Aside type="caution" title="Your prompts run on someone's own computer">
+The model runs on the provider's machine, so your prompts, code snippets, and replies pass through it. Never send `.env` files, production credentials, or private keys through a rented GPU.
+</Aside>
+
+Having trouble connecting? See [fix a problem](/renters/troubleshooting/) or the [API quickstart](/renters/api-quickstart/).

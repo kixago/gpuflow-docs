@@ -476,7 +476,7 @@ export default defineConfig({
             {
               label: "Renting a GPU",
               description:
-                "Create an account, add credits, rent a GPU, use the API key, billing and refunds, fixing errors",
+                "Create an account, add credits, rent a GPU, use the API key (Cline, Roo Code, Aider, Continue, Open WebUI, GitHub Actions), billing and refunds, fixing errors",
               paths: ["renters/**"],
             },
             {
