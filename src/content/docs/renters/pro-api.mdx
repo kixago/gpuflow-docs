@@ -1,0 +1,107 @@
+---
+title: GPUFlow Pro API
+description: Flat-rate OpenAI-compatible GPU inference with one permanent API key, automatic failover across community GPUs, and card or Bitcoin billing.
+sidebar:
+  label: Pro API (Monthly)
+  order: 3
+---
+
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+
+**GPUFlow Pro** gives you one permanent OpenAI-compatible API key (`gfk_sub_…`) at `https://gpuflow.app/v1` for a flat monthly price. Instead of starting and stopping individual hourly GPU rentals, your requests automatically route to online community GPUs with automatic failover.
+
+## Plans & limits
+
+| Plan | Price | Monthly Allowance | Limits | Models |
+| --- | --- | --- | --- | --- |
+| **Starter** | $29/mo | 25M weighted units | 30 RPM · 2 concurrent | Small & Medium (≤40B) |
+| **Pro** | $59/mo | 60M weighted units | 60 RPM · 5 concurrent | All models (incl. 70B+) |
+| **Max** | $99/mo | 120M weighted units | 120 RPM · 10 concurrent | All models + priority routing |
+
+Prices are shown in your local currency on [gpuflow.app/pro](https://gpuflow.app/en/pro) and can be paid by **card (Stripe)** or **Bitcoin (Lightning or on-chain via BTCPay)** for 30 days at a time.
+
+### How weighted units work
+
+Larger models need more VRAM and compute, so tokens count against your monthly allowance by model size:
+
+- **Small (≤14B):** `1×` unit per token (e.g., `qwen2.5:7b`, `gemma4:12b`)
+- **Medium (15B–40B):** `2×` units per token (e.g., `qwen3.6:27b`, `qwen3-coder:30b`, `gemma4:26b`)
+- **Large (>40B, 70B+):** `3.5×` units per token (e.g., `llama-3.3-70b`, `deepseek-r1:70b`)
+
+### Upgrades, downgrades, and cancellation
+
+- **Upgrades** take effect immediately. Stripe prorates the remaining period and bills only the difference.
+- **Downgrades** take effect at the end of your current billing period with no partial refunds — you keep your current tier's full limits until renewal.
+- **Cancellations** stop the next renewal with no partial refunds — your key stays active through the end of your paid period.
+- **Bitcoin** activates or extends your plan by 30 days with no recurring auto-charge.
+
+## Get your key
+
+1. Subscribe at [gpuflow.app/pro](https://gpuflow.app/en/pro) (card or Bitcoin).
+2. Open **Dashboard → Pro API** to copy your permanent `gfk_sub_…` key (shown once on creation; you can rotate it anytime).
+
+## Check available models
+
+```bash
+curl https://gpuflow.app/v1/models \
+  -H "Authorization: Bearer gfk_sub_YOUR_KEY"
+```
+
+This returns every model currently loaded on online community GPUs that your tier can access.
+
+## Connect your tools
+
+<Tabs>
+  <TabItem label="Cline / Roo Code">
+    1. Open Cline or Roo Code **Settings → API Provider**.
+    2. Choose **OpenAI Compatible**.
+    3. Set **Base URL** to `https://gpuflow.app/v1`.
+    4. Paste your `gfk_sub_…` key into **API Key**.
+    5. Pick any model ID returned by `GET /v1/models` (for example `qwen3-coder:30b` or `qwen2.5:7b`).
+  </TabItem>
+  <TabItem label="Aider">
+    ```bash
+    export OPENAI_API_BASE="https://gpuflow.app/v1"
+    export OPENAI_API_KEY="gfk_sub_YOUR_KEY"
+    aider --model openai/qwen3-coder:30b
+    ```
+  </TabItem>
+  <TabItem label="OpenClaw / n8n">
+    Add an **OpenAI-Compatible** credential with:
+
+    - **Base URL:** `https://gpuflow.app/v1`
+    - **API Key:** `gfk_sub_YOUR_KEY`
+    - **Model:** any online model from `GET /v1/models`
+  </TabItem>
+  <TabItem label="Python (OpenAI SDK)">
+    ```python
+    from openai import OpenAI
+
+    client = OpenAI(
+        base_url="https://gpuflow.app/v1",
+        api_key="gfk_sub_YOUR_KEY",
+    )
+
+    reply = client.chat.completions.create(
+        model="qwen2.5:7b",
+        messages=[{"role": "user", "content": "Write a bash one-liner to check disk usage."}],
+    )
+    print(reply.choices[0].message.content)
+    ```
+  </TabItem>
+  <TabItem label="curl">
+    ```bash
+    curl https://gpuflow.app/v1/chat/completions \
+      -H "Authorization: Bearer gfk_sub_YOUR_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "model": "qwen2.5:7b",
+        "messages": [{"role": "user", "content": "Hello from GPUFlow Pro!"}]
+      }'
+    ```
+  </TabItem>
+</Tabs>
+
+<Aside type="tip">
+  Need exclusive hardware for custom models or long batch runs? [Hourly GPU rentals](/renters/getting-started/) are still available right alongside GPUFlow Pro.
+</Aside>

@@ -497,6 +497,7 @@ export default defineConfig({
             "mcp",
             "renters/getting-started",
             "renters/api-quickstart",
+            "renters/pro-api",
             "providers/getting-started",
             "providers/pricing",
           ],
